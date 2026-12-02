@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<!-- 2.34.3: CSP — สคริปต์โหลดได้เฉพาะไฟล์ของเว็บเอง (กัน XSS) · ส่งข้อมูลได้เฉพาะ Worker / Google · ถ้าย้าย Worker ไปโดเมนอื่น ต้องเพิ่มใน connect-src -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://*.workers.dev https://script.google.com https://script.googleusercontent.com https://*.googleapis.com https://drive.google.com https://*.googleusercontent.com; frame-src 'self' blob: https://drive.google.com https://docs.google.com https://*.google.com; media-src 'self' blob: https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<!-- 1.80: PWA — ติดตั้งลงหน้าจอหลัก/คอมได้ (manifest + ไอคอน · sw.js ลงทะเบียนใน api.js) -->
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#0b6fcc" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2.04.1" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2.04.1" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="BNK Academic Hub" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<script src="assets/pages/common-ac11be51.js?v=2.41.3.021226"></script>
+<title>สรุปการส่งงาน — BNKAcademicHub</title>
+<!-- 2.31.1: เว็บย่อตอนส่งลิงก์ (LINE / Facebook) -->
+<meta name="description" content="ระบบงานวิชาการสำหรับครู — วิชาการ · ส่งงาน · คำสั่ง · โรงเรียนบุ่งคล้านคร" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="BNKAcademicHub" />
+<meta property="og:title" content="สรุปการส่งงาน — BNKAcademicHub" />
+<meta property="og:description" content="ระบบงานวิชาการสำหรับครู — วิชาการ · ส่งงาน · คำสั่ง · โรงเรียนบุ่งคล้านคร" />
+<meta property="og:url" content="https://bnkacademic-commits.github.io/bnk-academic-hub-web/summary.html" />
+<meta property="og:image" content="https://bnkacademic-commits.github.io/bnk-academic-hub-web/assets/og.jpg?v=2.31.1" />
+<meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<!-- Tailwind CDN ที่เคยฝังไว้ตรงนี้ถูกเอาออกแล้ว (ตั้งแต่ V11.8.3) — สาเหตุที่แท้จริงของปัญหาช่องกรอกข้อมูล "ชิดขอบซ้าย"
+     ที่ผู้ใช้แจ้งซ้ำหลายรอบ ยืนยันด้วยเครื่องคอมที่เพิ่งซื้อใหม่ไม่เคยตั้งค่าอะไรก็ยังเป็น + คอนโซล DevTools แสดง
+     getComputedStyle(...).paddingLeft = "0px" จริง ทั้งที่ style.css ที่เซิร์ฟเวอร์ส่งออกมาตรงกับซอร์สทุกตัวอักษร:
+     สคริปต์ Tailwind CDN ตัวนี้เดิมใส่ไว้แค่ช่วงออกแบบเพื่ออ้างอิงโทนสีเท่านั้น (ไม่มี class ของ Tailwind ใช้งานจริงในเว็บเลย
+     สักจุด — เช็คแล้วทั้ง 5 หน้า) แต่ตัว CDN สร้าง Preflight (CSS reset มาตรฐานของ Tailwind ที่ตั้ง padding/border ของ
+     input ทุกตัวเป็น 0 เพื่อ "ล้างค่า default ของเบราว์เซอร์") แล้วแทรกสไตล์ของตัวเองเข้า <head> ทีหลัง (browser ประมวลผล
+     script แบบ async หลังโหลดเน็ตเวิร์กเสร็จ) ทำให้ชนะลำดับ cascade ทับ padding: 10px 28px ที่ style.css ของเราตั้งไว้
+     โดยไม่มีทางแก้จากฝั่ง style.css เองเลย (เพราะ specificity เท่ากัน ผู้มาทีหลังชนะ) — เกิดเฉพาะตอนเน็ตเวิร์กโหลด CDN
+     สำเร็จเท่านั้น (อธิบายได้ว่าทำไมตอนแรกผมทดสอบในเครื่องแล้วไม่เจอปัญหา เพราะเครื่องทดสอบบล็อกการเรียก CDN ภายนอกไว้)
+     ลบสคริปต์นี้ทิ้งเลยปลอดภัย 100% เพราะไม่มีอะไรในเว็บพึ่งพา class ของ Tailwind อยู่จริง -->
+<!-- Font Awesome ฝังไฟล์ไว้ในเว็บเอง (ไม่พึ่ง CDN ภายนอก ตามแนวทางเดิมของโปรเจกต์ เหมือนฟอนต์ Sarabun) -->
+<link rel="stylesheet" href="assets/fontawesome/css/fontawesome.min.css" />
+<link rel="stylesheet" href="assets/fontawesome/css/solid.min.css" />
+<link rel="stylesheet" href="assets/style.css?v=2.41.3.021226" />
+<!-- 1.56: ธีมสีจากค่าที่จำไว้ (ใส่หลัง style.css ให้ทับค่าเริ่มต้น) — ดู applyThemeColor ใน api.js -->
+<script src="assets/pages/common-2ec322a4.js?v=2.41.3.021226"></script>
+<style>
+  .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .stat-tile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); }
+  .stat-tile .stat-value { font-size: 1.6rem; font-weight: 700; color: var(--primary-dark); }
+  .stat-tile .stat-label { color: var(--text-muted); font-size: 0.8rem; margin-top: 2px; }
+</style>
+</head>
+<body>
+  <div id="app-topbar"></div>
+
+  <div class="container">
+    <div class="page-header">
+      <h1>สรุปการส่งงาน</h1>
+      <p>ภาพรวมว่าใครส่งผลงานแล้วบ้าง ส่งเรื่องอะไร และส่งเมื่อไหร่</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="all"><i class="fa-solid fa-table-list" aria-hidden="true"></i> ทั้งหมด</button>
+      <button class="tab-btn" data-tab="byassignment"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> สรุปแยกแต่ละงาน</button>
+    </div>
+
+    <!-- All submissions tab -->
+    <div class="tab-panel active" id="tab-all">
+      <div class="stat-row" id="statRow">
+        <div class="stat-tile"><div class="stat-value" id="statTotalUsers">-</div><div class="stat-label">ครูในโรงเรียนทั้งหมด</div></div>
+        <div class="stat-tile"><div class="stat-value" id="statTotalSubs">-</div><div class="stat-label">จำนวนผลงานทั้งหมด</div></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><i class="fas fa-chart-column ui-icon" style="font-size:17px" aria-hidden="true"></i> รายการผลงานทั้งหมด</div>
+        <div class="filter-row">
+          <input type="search" id="fSearch" placeholder="ค้นหาชื่อครู / ประเภทงาน / ชื่อไฟล์" />
+          <select id="fYear"><option value="">ทุกปีการศึกษา</option></select>
+          <select id="fSemester">
+            <option value="">ทุกภาคเรียน</option>
+            <option value="1">ภาคเรียนที่ 1</option>
+            <option value="2">ภาคเรียนที่ 2</option>
+            <option value="summer">ภาคฤดูร้อน</option>
+          </select>
+        </div>
+        <div id="subTableWrap" class="sum-wrap"><div class="loading">กำลังโหลด</div></div>
+      </div>
+    </div>
+
+    <!-- Per-assignment breakdown tab -->
+    <div class="tab-panel" id="tab-byassignment">
+      <div class="card">
+        <div class="section-title" style="justify-content:space-between; flex-wrap:wrap;">
+          <span><i class="fas fa-folder-open ui-icon" style="font-size:17px" aria-hidden="true"></i> สรุปสถานะการส่งงานแยกแต่ละงาน</span>
+          <button class="btn btn-secondary btn-sm" id="btnExportReport" type="button"><i class="fas fa-file-lines ui-icon" style="font-size:15px" aria-hidden="true"></i> รายงาน</button>
+        </div>
+        <p class="hint" style="margin-top:-8px; margin-bottom:14px;">แสดงเฉพาะกำหนดการในปฏิทินที่ผูกกับ "ประเภทงาน" ไว้ — ไปเพิ่มได้ที่หน้าตั้งค่าระบบ แท็บปฏิทิน — เลือกดร็อปดาวน์ด้านล่างเพื่อกรองดูทีละงาน</p>
+        <div class="filter-row">
+          <!-- 1.68: ค้นหาชื่องาน/ประเภทงาน หรือชื่อครู -->
+          <input type="search" id="asgSearch" placeholder="ค้นหาประเภทงาน หรือชื่อครู" aria-label="ค้นหาประเภทงานหรือชื่อครู" />
+          <select id="asgFilterAssignment"><option value="">ทุกงาน</option></select>
+          <select id="asgFilterYear"><option value="">ทุกปีการศึกษา</option></select>
+          <select id="asgFilterSemester">
+            <option value="">ทุกภาคเรียน</option>
+            <option value="1">ภาคเรียนที่ 1</option>
+            <option value="2">ภาคเรียนที่ 2</option>
+            <option value="summer">ภาคฤดูร้อน</option>
+          </select>
+        </div>
+        <div id="assignmentSummaryWrap"><div class="loading">กำลังโหลด</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export report modal (1.52.121026: ออกแบบใหม่ — สรุปสิ่งที่จะส่งออก + การ์ดเลือกรูปแบบไฟล์) -->
+  <div class="modal-backdrop" id="exportReportModal" hidden>
+    <div class="modal-box export-box">
+      <button type="button" class="modal-close-x" id="exportReportModalCloseX" aria-label="ปิด">✕</button>
+      <div class="export-head">
+        <div class="export-head-ic"><i class="fa-solid fa-file-export" aria-hidden="true"></i></div>
+        <div>
+          <h3>ส่งออกรายงาน</h3>
+          <p class="hint">สรุปสถานะการส่งงานตามตัวกรองที่เลือกอยู่ (ออกเป็นโหมดสว่างเสมอ)</p>
+        </div>
+      </div>
+      <dl class="export-summary" id="exportSummary"></dl>
+      <!-- 1.68: เลือกงานที่จะรายงาน (ทั้งหมด / บางงาน) + แสดง/ไม่แสดงชื่อครู -->
+      <div class="exp-sec">
+        <div class="exp-lbl">งานที่จะรายงาน</div>
+        <div class="aud-seg" id="expScope" role="radiogroup" aria-label="งานที่จะรายงาน">
+          <button type="button" role="radio" data-xs="all" class="on"><i class="fa-solid fa-list-check" aria-hidden="true"></i> <span id="expAllLbl">ทั้งหมด</span></button>
+          <button type="button" role="radio" data-xs="pick"><i class="fa-solid fa-hand-pointer" aria-hidden="true"></i> เลือกบางงาน</button>
+        </div>
+        <div class="exp-pick" id="expPick" hidden></div>
+      </div>
+      <!-- 2.27.0: งานที่ส่งหลายครั้ง แยกหน้า / รวมตารางเดียว · แสดงวันที่ส่ง -->
+      <div class="exp-sec" id="expSerSec" hidden>
+        <div class="exp-lbl">งานที่ส่งหลายครั้ง</div>
+        <div class="aud-seg" id="expSerMode" role="radiogroup" aria-label="รูปแบบงานที่ส่งหลายครั้ง">
+          <button type="button" role="radio" data-xm="split" class="on"><i class="fa-solid fa-copy" aria-hidden="true"></i> แยกหน้าตามครั้ง</button>
+          <button type="button" role="radio" data-xm="merge"><i class="fa-solid fa-table-columns" aria-hidden="true"></i> รวมตารางเดียว (ช่องละครั้ง)</button>
+        </div>
+      </div>
+      <!-- 2.35.5: รูปภาพ Infographic เลือกหลายงาน — ส่วนสรุปด้านบนแยกรายงาน (การ์ด / ตาราง) -->
+      <div class="exp-sec" id="expIgSec" hidden>
+        <div class="exp-lbl">รูปภาพ: สรุปด้านบน (หลายงาน)</div>
+        <div class="aud-seg" id="expIgMode" role="radiogroup" aria-label="รูปแบบสรุปด้านบนของรูปภาพ">
+          <button type="button" role="radio" data-xig="card" class="on"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i> การ์ดแยกงาน</button>
+          <button type="button" role="radio" data-xig="table"><i class="fa-solid fa-table-list" aria-hidden="true"></i> ตาราง + รวมทุกงาน</button>
+        </div>
+      </div>
+      <label class="toggle-row switch-row exp-names">
+        <input type="checkbox" class="switch" role="switch" id="expShowNames" checked />
+        <span>แสดงชื่อครูในรายงาน</span>
+        <span class="switch-state" aria-hidden="true"></span>
+      </label>
+      <label class="toggle-row switch-row exp-names">
+        <input type="checkbox" class="switch" role="switch" id="expShowTime" checked />
+        <span>แสดงวันที่ส่ง (PDF)</span>
+        <span class="switch-state" aria-hidden="true"></span>
+      </label>
+      <div class="export-options" role="group" aria-label="เลือกรูปแบบไฟล์">
+        <button type="button" class="export-opt pdf" id="exportAsPdfBtn">
+          <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
+          <span class="eo-t">PDF (กระดาษ A4)</span>
+          <span class="eo-d">แบ่งหน้า A4 อัตโนมัติ พร้อมพิมพ์หรือแนบส่งเป็นเอกสาร</span>
+        </button>
+        <button type="button" class="export-opt png" id="exportAsImageBtn">
+          <i class="fa-solid fa-file-image" aria-hidden="true"></i>
+          <span class="eo-t">รูปภาพ Infographic (PNG)</span>
+          <span class="eo-d">สรุปแบบ Infographic ภาพเดียว เหมาะส่งต่อในไลน์หรือแชท</span>
+        </button>
+      </div>
+      <div class="modal-actions"><button class="btn btn-ghost btn-close" id="exportReportCancelBtn" type="button">ยกเลิก</button></div>
+    </div>
+  </div>
+
+  <!-- 1.80: ตรวจผลงาน (เจ้าหน้าที่/Super Admin) — ตรวจเป็นชุดงาน: ครู × ประเภทงาน × ภาคเรียน · ไม่มีคำว่าผ่าน/ไม่ผ่าน -->
+  <div class="modal-backdrop" id="reviewModal" hidden>
+    <div class="modal-box modal-box-wide rv-box" role="dialog" aria-modal="true" aria-labelledby="rvTitle">
+      <button type="button" class="modal-close-x" id="rvCloseX" aria-label="ปิด">✕</button>
+      <h3 id="rvTitle">ตรวจผลงาน</h3>
+      <p class="hint rv-sub" id="rvSub"></p>
+      <div class="rv-files" id="rvFiles"><div class="loading">กำลังโหลด</div></div>
+      <!-- 1.85: ตรวจทีละไฟล์ (ต้องรัน SQL ชุดที่ยี่สิบสาม — ยังไม่รัน = ตรวจทั้งชุดแบบเดิม) -->
+      <div class="rv-extra" id="rvExtraBox" hidden>
+        <label class="rv-extra-tg"><input type="checkbox" id="rvExtraOn" /> <span><b>ขอไฟล์เพิ่ม</b> (ไฟล์ที่ยังขาด)</span></label>
+        <input type="text" id="rvExtra" maxlength="300" placeholder="เช่น แผนการสอนหน่วย 4 และหน่วย 5" hidden />
+      </div>
+      <div class="rv-sum" id="rvSum" hidden></div>
+      <div class="rv-choice" id="rvChoice" role="radiogroup" aria-label="ผลการตรวจ">
+        <label class="rv-opt ok"><input type="radio" name="rvStatus" value="reviewed" checked /><i class="fa-solid fa-circle-check" aria-hidden="true"></i> ตรวจแล้ว</label>
+        <label class="rv-opt fix"><input type="radio" name="rvStatus" value="revise" /><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> แก้ไขเพิ่มเติม</label>
+      </div>
+      <label class="rv-lbl" for="rvComment" id="rvCommentLbl">ข้อความถึงครู (ไม่บังคับ)</label>
+      <textarea id="rvComment" maxlength="500" rows="3" placeholder="เช่น ขอบคุณค่ะ"></textarea>
+      <div class="rv-chips" id="rvChips"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost btn-close" id="rvCancel" type="button">ยกเลิก</button>
+        <button class="btn btn-success" id="rvSave" type="button"><i class="fa-solid fa-check" aria-hidden="true"></i> <span id="rvSaveTxt">บันทึก</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-footer"></div>
+
+  <script src="assets/api.js?v=2.41.3.021226"></script>
+  <script src="assets/html2canvas.min.js"></script>
+  <script src="assets/jspdf.umd.min.js"></script>
+  <script src="assets/pages/summary.js?v=2.41.3.021226"></script>
+</body>
+</html>

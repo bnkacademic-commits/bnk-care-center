@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<!-- 2.34.3: CSP — สคริปต์โหลดได้เฉพาะไฟล์ของเว็บเอง (กัน XSS) · ส่งข้อมูลได้เฉพาะ Worker / Google · ถ้าย้าย Worker ไปโดเมนอื่น ต้องเพิ่มใน connect-src -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://*.workers.dev https://script.google.com https://script.googleusercontent.com https://*.googleapis.com https://drive.google.com https://*.googleusercontent.com; frame-src 'self' blob: https://drive.google.com https://docs.google.com https://*.google.com; media-src 'self' blob: https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<!-- 1.80: PWA — ติดตั้งลงหน้าจอหลัก/คอมได้ (manifest + ไอคอน · sw.js ลงทะเบียนใน api.js) -->
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#0b6fcc" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2.04.1" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2.04.1" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="BNK Academic Hub" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<script src="assets/pages/common-ac11be51.js?v=2.41.3.021226"></script>
+<title>ประกาศและปฏิทิน — BNKAcademicHub</title>
+<!-- 2.31.1: เว็บย่อตอนส่งลิงก์ (LINE / Facebook) -->
+<meta name="description" content="ระบบงานวิชาการสำหรับครู — วิชาการ · ส่งงาน · คำสั่ง · โรงเรียนบุ่งคล้านคร" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="BNKAcademicHub" />
+<meta property="og:title" content="ประกาศและปฏิทิน — BNKAcademicHub" />
+<meta property="og:description" content="ระบบงานวิชาการสำหรับครู — วิชาการ · ส่งงาน · คำสั่ง · โรงเรียนบุ่งคล้านคร" />
+<meta property="og:url" content="https://bnkacademic-commits.github.io/bnk-academic-hub-web/announce.html" />
+<meta property="og:image" content="https://bnkacademic-commits.github.io/bnk-academic-hub-web/assets/og.jpg?v=2.31.1" />
+<meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<!-- Tailwind CDN ที่เคยฝังไว้ตรงนี้ถูกเอาออกแล้ว (ตั้งแต่ V11.8.3) — สาเหตุที่แท้จริงของปัญหาช่องกรอกข้อมูล "ชิดขอบซ้าย"
+     ที่ผู้ใช้แจ้งซ้ำหลายรอบ ยืนยันด้วยเครื่องคอมที่เพิ่งซื้อใหม่ไม่เคยตั้งค่าอะไรก็ยังเป็น + คอนโซล DevTools แสดง
+     getComputedStyle(...).paddingLeft = "0px" จริง ทั้งที่ style.css ที่เซิร์ฟเวอร์ส่งออกมาตรงกับซอร์สทุกตัวอักษร:
+     สคริปต์ Tailwind CDN ตัวนี้เดิมใส่ไว้แค่ช่วงออกแบบเพื่ออ้างอิงโทนสีเท่านั้น (ไม่มี class ของ Tailwind ใช้งานจริงในเว็บเลย
+     สักจุด — เช็คแล้วทั้ง 5 หน้า) แต่ตัว CDN สร้าง Preflight (CSS reset มาตรฐานของ Tailwind ที่ตั้ง padding/border ของ
+     input ทุกตัวเป็น 0 เพื่อ "ล้างค่า default ของเบราว์เซอร์") แล้วแทรกสไตล์ของตัวเองเข้า <head> ทีหลัง (browser ประมวลผล
+     script แบบ async หลังโหลดเน็ตเวิร์กเสร็จ) ทำให้ชนะลำดับ cascade ทับ padding: 10px 28px ที่ style.css ของเราตั้งไว้
+     โดยไม่มีทางแก้จากฝั่ง style.css เองเลย (เพราะ specificity เท่ากัน ผู้มาทีหลังชนะ) — เกิดเฉพาะตอนเน็ตเวิร์กโหลด CDN
+     สำเร็จเท่านั้น (อธิบายได้ว่าทำไมตอนแรกผมทดสอบในเครื่องแล้วไม่เจอปัญหา เพราะเครื่องทดสอบบล็อกการเรียก CDN ภายนอกไว้)
+     ลบสคริปต์นี้ทิ้งเลยปลอดภัย 100% เพราะไม่มีอะไรในเว็บพึ่งพา class ของ Tailwind อยู่จริง -->
+<!-- Font Awesome ฝังไฟล์ไว้ในเว็บเอง (ไม่พึ่ง CDN ภายนอก ตามแนวทางเดิมของโปรเจกต์ เหมือนฟอนต์ Sarabun) -->
+<link rel="stylesheet" href="assets/fontawesome/css/fontawesome.min.css" />
+<link rel="stylesheet" href="assets/fontawesome/css/solid.min.css" />
+<link rel="stylesheet" href="assets/style.css?v=2.41.3.021226" />
+<!-- 1.56: ธีมสีจากค่าที่จำไว้ (ใส่หลัง style.css ให้ทับค่าเริ่มต้น) — ดู applyThemeColor ใน api.js -->
+<script src="assets/pages/common-2ec322a4.js?v=2.41.3.021226"></script>
+</head>
+<body>
+  <div id="app-topbar"></div>
+
+  <div class="container">
+    <div class="page-header">
+      <h1>ประกาศและปฏิทิน</h1>
+      <p id="announcePageSub">จัดการประกาศและกำหนดการ/กำหนดส่งงานที่จะแสดงในหน้าแรกของครูและเจ้าหน้าที่</p>
+    </div>
+
+    <!-- หน้านี้ (ตั้งแต่ 1.32.101026) รวมแท็บ "ประกาศ" และ "ปฏิทิน" ที่เดิมอยู่ในหน้าตั้งค่าระบบมาไว้ที่เดียว เป็นแท็บบนสุดของเมนู
+         เจ้าหน้าที่/Super Admin จัดการได้เหมือนเดิมทุกอย่าง ส่วนผู้บริหาร (role 'executive') เปิดดูได้อย่างเดียว — ไม่มีปุ่มเพิ่ม/แก้ไข/ลบ
+         (ฝั่ง Worker ก็ปิดสิทธิ์เขียนไว้ด้วย: เรียกได้เฉพาะ endpoint ที่เป็นการอ่าน) -->
+    <div class="tabs">
+      <!-- 1.85.2: แยกประกาศ (ป็อปอัป) กับประกาศ (ส่วนบน) — ป็อปอัปขึ้นก่อน -->
+      <button class="tab-btn active" data-tab="popups"><i class="fa-solid fa-window-restore" aria-hidden="true"></i> ประกาศ(ป็อปอัป)<span class="rpm-tabcount pop-tabcount" id="popTabCount" hidden></span></button>
+      <button class="tab-btn" data-tab="announcements"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> ประกาศ(ส่วนบน)</button>
+      <!-- 1.92: แยกปฏิทินส่งงาน / ปฏิทินกิจกรรม (ใช้แผงเดียวกัน กรองตามชนิด) -->
+      <button class="tab-btn" data-tab="calendar"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> ปฏิทินส่งงาน</button>
+      <button class="tab-btn" data-tab="calact"><i class="fa-solid fa-flag" aria-hidden="true"></i> ปฏิทินกิจกรรม</button>
+      <!-- 2.35.0: ตารางเวลาเรียนเฉพาะกิจ (ส่งให้เว็บเช็คชื่อ) -->
+      <button class="tab-btn" data-tab="times"><i class="fa-solid fa-clock" aria-hidden="true"></i> เวลาเรียนเฉพาะกิจ</button>
+      <!-- 2.02.5: รายการที่จัดเก็บแล้ว (แยกตามปีการศึกษา) -->
+      <button class="tab-btn" data-tab="archive" id="archTabBtn"><i class="fa-solid fa-box-archive" aria-hidden="true"></i> จัดเก็บ<span class="rpm-tabcount arch-tabcount" id="archTabCount" hidden></span></button>
+      <!-- 1.75: เรื่องที่แจ้ง (เจ้าหน้าที่ = กลุ่มตัวเอง · Super Admin = ทุกเรื่อง) — ผู้บริหารไม่เห็นแท็บนี้ -->
+      <button class="tab-btn" data-tab="reports" id="reportsTabBtn" hidden><i class="fa-solid fa-comment-dots" aria-hidden="true"></i> เรื่องที่แจ้ง<span class="rpm-tabcount" id="reportsTabCount" hidden></span></button>
+    </div>
+
+    <div class="tab-panel" id="tab-archive">
+      <div class="card">
+        <div class="section-title"><span><i class="fa-solid fa-box-archive ui-icon" style="font-size:17px" aria-hidden="true"></i> รายการที่จัดเก็บ</span></div>
+        <!-- 2.22.4: แท็บย่อย ปฏิทิน / ประกาศ -->
+        <div class="evl-seg arc-sub" id="arcSub" role="tablist"><button type="button" data-arc-sub="cal" class="on"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> ปฏิทิน</button><button type="button" data-arc-sub="ann"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> ประกาศ <b id="arcNAnn">0</b></button></div>
+        <div id="arcCal">
+        <p class="hint" style="margin-top:-6px">จัดเก็บ = ซ่อนจากปฏิทินส่งงาน / ปฏิทินกิจกรรมในหน้านี้เท่านั้น · ครูยังเห็นในปฏิทินโรงเรียนและประวัติการส่งงาน · กำหนดส่งงานที่จัดเก็บแล้วครูยังส่งช้าได้</p>
+        <div class="arc-flt">
+          <select id="arcYear" aria-label="ปีการศึกษา"></select>
+          <select id="arcSem" aria-label="ภาคเรียน"><option value="">ทุกภาคเรียน</option><option value="1">ภาคเรียนที่ 1</option><option value="2">ภาคเรียนที่ 2</option><option value="summer">ภาคฤดูร้อน</option></select>
+          <span class="evl-seg" id="arcKind"><button type="button" data-arc-kind="activity" class="on"><i class="fa-solid fa-flag" aria-hidden="true"></i> กิจกรรม <b id="arcNAct">0</b></button><button type="button" data-arc-kind="deadline"><i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i> กำหนดส่งงาน <b id="arcNDl">0</b></button></span>
+          <input type="search" id="arcQ" placeholder="ค้นหาในปีนี้" aria-label="ค้นหาในปีนี้" />
+        </div>
+        <div id="arcSum" class="hint"></div>
+        <div id="arcList"><div class="loading">กำลังโหลด</div></div>
+        <div class="ph-more-wrap" id="arcMoreWrap"></div>
+        </div>
+        <div id="arcAnn" hidden>
+          <p class="hint" style="margin-top:-6px">ประกาศ (ส่วนบน / ป็อปอัป) ที่หมดเวลาแสดงแล้ว ย้ายมาที่นี่เอง · "แสดงอีกครั้ง" = แก้วันที่แสดงแล้วกลับไปแท็บประกาศ</p>
+          <div class="arc-flt">
+            <select id="arcAYear" aria-label="ปีการศึกษา"></select>
+            <span class="evl-seg"><button type="button" data-arca-kind="" class="on">ทั้งหมด</button><button type="button" data-arca-kind="top"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> ส่วนบน</button><button type="button" data-arca-kind="pop"><i class="fa-solid fa-window-restore" aria-hidden="true"></i> ป็อปอัป</button></span>
+            <input type="search" id="arcAQ" placeholder="ค้นหาประกาศ" aria-label="ค้นหาประกาศ" />
+          </div>
+          <div id="arcASum" class="hint"></div>
+          <div id="arcAList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-reports">
+      <div class="card">
+        <div class="section-title"><span><i class="fa-solid fa-inbox ui-icon" style="font-size:17px" aria-hidden="true"></i> เรื่องที่แจ้ง</span></div>
+        <div class="rpm-top">
+          <div class="rpm-chips" id="rpmChips"></div>
+          <select id="rpmScope" hidden aria-label="กลุ่ม"></select>
+        </div>
+        <div id="rpmWrap"><div class="loading">กำลังโหลด</div></div>
+      </div>
+    </div>
+
+    <!-- Calendar tab -->
+    <!-- 2.35.0: ตารางเวลาเรียนเฉพาะกิจ -->
+    <div class="tab-panel" id="tab-times">
+      <div class="card">
+        <div class="section-title" style="justify-content:space-between;">
+          <span><i class="fa-solid fa-clock ui-icon" aria-hidden="true"></i> ตารางเวลาเรียนเฉพาะกิจ</span>
+          <button class="btn btn-primary btn-sm" id="tmAddBtn" type="button"><i class="fa-solid fa-plus" aria-hidden="true"></i> เพิ่มช่วงเวลาเฉพาะกิจ</button>
+        </div>
+        <p class="hint" style="margin:0 0 12px">ใช้เมื่อโรงเรียนเปลี่ยนเวลาเรียนชั่วคราว เช่น สัปดาห์กีฬาสี คาบละ 40 นาที — เว็บเช็คชื่อแสดงเวลาตามนี้ และใช้คิดว่าคาบจบหรือยัง (คาบค้าง / เช็คช้า) · การเช็คชื่อยังบันทึกตามเลขคาบเหมือนเดิม · คาบที่หยุดเรียนหรือจัดกิจกรรม (เช่น คาบ 8 ซ้อมกีฬาสี) ตั้งที่แท็บ "ปฏิทินกิจกรรม"</p>
+        <div id="tmList"><div class="loading">กำลังโหลด</div></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-calendar">
+      <div class="card">
+        <div class="section-title" style="justify-content:space-between;">
+          <span id="calPanelTitle"><i class="fas fa-calendar-days ui-icon" style="font-size:17px" aria-hidden="true"></i> ปฏิทินส่งงาน</span>
+          <button class="btn btn-primary btn-sm" id="openCreateEventBtn" type="button"><i class="fas fa-plus ui-icon" style="font-size:15px" aria-hidden="true"></i> <span id="calAddLabel">เพิ่มกำหนดส่งงาน</span></button>
+        </div>
+        <!-- 1.81: แยก 3 หมวด + ตัวกรองมาตรฐาน (ค่าเริ่มต้น = ปีการศึกษาปัจจุบัน ทุกภาคเรียน) + ผู้เพิ่ม -->
+        <div class="evl-tabs" id="evlTabs" role="tablist" style="display:none">
+          <button type="button" class="on" data-evl="all" role="tab">ทั้งหมด <span class="n" id="evlN-all">0</span></button>
+          <button type="button" data-evl="deadline" role="tab"><i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i> กำหนดส่งงาน <span class="n" id="evlN-deadline">0</span></button>
+          <button type="button" data-evl="activity" role="tab"><i class="fa-solid fa-flag" aria-hidden="true"></i> กิจกรรม <span class="n" id="evlN-activity">0</span></button>
+        </div>
+        <div id="evlFltHost"></div>
+        <div id="eventListWrap"><div class="loading">กำลังโหลด</div></div>
+      </div>
+    </div>
+
+    <!-- Announcements tab (เดิมเป็นฟอร์มฝังอยู่ในหน้า ตั้งแต่เวอร์ชันถัดจาก V11.2 เปลี่ยนเป็นป็อปอัปเหมือนกำหนดการ + แก้ไขประกาศที่เผยแพร่ไปแล้วได้ด้วย) -->
+    <!-- 1.85.2: ประกาศ (ป็อปอัป) — เด้งกลางจอเมื่อเปิดหน้าแรก ไม่ขึ้นในกล่องประกาศ -->
+    <div class="tab-panel active" id="tab-popups">
+      <div class="card">
+        <div class="section-title" style="justify-content:space-between;">
+          <span><i class="fa-solid fa-window-restore ui-icon" style="font-size:17px;color:#7c3aed" aria-hidden="true"></i> ประกาศแบบป็อปอัป (เด้งเมื่อเปิดหน้าแรก)</span>
+          <button class="btn btn-sm pop-add-btn" id="openCreatePopBtn" type="button"><i class="fas fa-plus ui-icon" style="font-size:15px" aria-hidden="true"></i> เพิ่มประกาศ (ป็อปอัป)</button>
+        </div>
+        <p class="hint" style="margin-top:-8px; margin-bottom:14px;">เด้งขึ้นกลางจอเมื่อครูเปิดหน้าแรก (หลังป็อปอัปต้อนรับ) — ไม่แสดงในกล่องประกาศส่วนบน · แก้ไข/ลบได้เฉพาะของกลุ่มตัวเอง</p>
+        <div id="popListWrap"><div class="loading">กำลังโหลด</div></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-announcements">
+      <div class="card">
+        <div class="section-title" style="justify-content:space-between;">
+          <span><i class="fas fa-bullhorn ui-icon" style="font-size:17px" aria-hidden="true"></i> ประกาศส่วนบนของหน้าแรก</span>
+          <button class="btn btn-primary btn-sm" id="openCreateAnnBtn" type="button"><i class="fas fa-plus ui-icon" style="font-size:15px" aria-hidden="true"></i> เพิ่มประกาศ</button>
+        </div>
+        <p class="hint" style="margin-top:-8px; margin-bottom:14px;">ประกาศแสดงในหน้าแรกของครูและเจ้าหน้าที่ทุกคน ในนามกลุ่มบริหารงานของผู้ประกาศ — แก้ไข/ลบได้เฉพาะประกาศของกลุ่มตัวเอง</p>
+        <div id="annListWrap"><div class="loading">กำลังโหลด</div></div>
+      </div>
+    </div>
+
+    <!-- Add/edit announcement modal (ตั้งแต่เวอร์ชันถัดจาก V11.2) -->
+    <div class="modal-backdrop" id="annModal" hidden>
+      <div class="modal-box modal-box-wide">
+        <button type="button" class="modal-close-x" id="annModalCloseX" aria-label="ปิด">✕</button>
+        <h3 id="annModalTitle">เพิ่มประกาศ</h3>
+        <div id="createAnnError" class="error-box" hidden></div>
+        <form id="createAnnForm" style="text-align:left;">
+          <input type="hidden" id="annEditId" value="" />
+          <!-- 1.66: ประกาศในนามกลุ่มบริหารงาน — เจ้าหน้าที่ = กลุ่มของตัวเอง (กล่องบอกเฉยๆ เปลี่ยนไม่ได้) · บัญชีผู้ดูแลสูงสุด = เลือกกลุ่มได้ -->
+          <div class="ann-from" id="annFromBox" hidden></div>
+          <div class="field" id="annDeptField" hidden>
+            <label for="annDept">ประกาศในนาม</label>
+            <select id="annDept"></select>
+          </div>
+          <div class="field">
+            <label for="annTitle">หัวข้อประกาศ</label>
+            <input id="annTitle" required placeholder="เช่น แจ้งปิดปรับปรุงระบบชั่วคราว" />
+          </div>
+          <div class="field">
+            <label for="annMessage">รายละเอียดเพิ่มเติม (ถ้ามี)</label>
+            <textarea id="annMessage" placeholder="ข้อความประกาศที่จะแสดงในหน้าฮับของทุกบัญชี"></textarea>
+          </div>
+          <div class="field">
+            <label>สำหรับ</label>
+            <div id="annAudPick"></div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="annShowFrom">เริ่มแสดง (ไม่บังคับ)</label>
+              <input id="annShowFrom" type="datetime-local" />
+            </div>
+            <div class="field">
+              <label for="annShowUntil">สิ้นสุดการแสดง (ไม่บังคับ)</label>
+              <input id="annShowUntil" type="datetime-local" />
+            </div>
+          </div>
+          <div class="hint ann-time-hint"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>ไม่ระบุเวลา = แสดงทันทีจนกว่าจะลบ · ระบุเวลา = แสดง/ซ่อนอัตโนมัติตามช่วงที่ตั้ง</span></div>
+          <!-- 2.00.2: ไฟล์แนบ (สูงสุด 3 · Google Drive) + ลิงก์แนบ (สูงสุด 3) — ครูเห็นเป็นปุ่มใต้ประกาศ -->
+          <div class="field" id="annSamplesField">
+            <label>ไฟล์แนบ <span class="opt">(ไม่บังคับ · สูงสุด 3 ไฟล์)</span></label>
+            <div id="annSamples" class="ev-samples"></div>
+            <button type="button" class="ev-add-btn" id="annSampleAdd"><i class="fa-solid fa-upload" aria-hidden="true"></i> อัปโหลดไฟล์</button>
+            <input type="file" id="annSampleInput" hidden />
+            <div class="hint">เช่น แบบฟอร์มให้ครูดาวน์โหลดไปกรอก หรือไฟล์ตัวอย่าง · เก็บใน Google Drive ของโรงเรียน (โฟลเดอร์ "ฟอร์มตัวอย่าง/ประกาศ")</div>
+          </div>
+          <div class="field" id="annLinksField">
+            <label>ลิงก์แนบ <span class="opt">(ไม่บังคับ · สูงสุด 3 ลิงก์)</span></label>
+            <div id="annLinks" class="ev-links"></div>
+            <button type="button" class="ev-add-btn" id="annLinkAdd"><i class="fa-solid fa-plus" aria-hidden="true"></i> เพิ่มลิงก์</button>
+            <div class="hint">ครูเห็นเป็นปุ่ม (ไม่ใส่ข้อความบนปุ่ม = "เปิดลิงก์") · ใส่ได้เฉพาะลิงก์ที่ขึ้นต้นด้วย https://</div>
+          </div>
+          <!-- 1.85: ประกาศแบบป็อปอัป — เด้งกลางจอเมื่อเปิดหน้าแรก (นอกจากแสดงในรายการประกาศตามปกติ) -->
+          <div class="ann-pop" id="annPopBox" hidden>
+            <input type="checkbox" id="annPopOn" hidden style="display:none" />
+            <div class="ann-pop-sub" id="annPopSub">
+              <div class="ann-pop-lbl">การแสดง</div>
+              <label class="ann-pop-rd"><input type="radio" name="annPopMode" value="until" checked /> แสดงทุกครั้งที่เข้าระบบ จนกว่าจะติ๊ก "ไม่ต้องแสดงประกาศนี้อีก"</label>
+              <label class="ann-pop-rd"><input type="radio" name="annPopMode" value="once" /> แสดงครั้งเดียวต่อคน</label>
+              <label class="ann-pop-rd ann-pop-att"><input type="checkbox" id="annPopAtt" /> <span><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> แสดงที่เว็บเช็คชื่อด้วย <small>(ครูที่เปิดเว็บเช็คชื่อเห็นป็อปอัปนี้ — จำต่อเครื่อง: "แสดงทุกครั้ง…" = วันละครั้ง · ใช้ปุ่มลิงก์ปุ่มแรก)</small></span></label>
+              <div class="ann-pop-auto" id="annPopAttAutoRow" hidden><label for="annPopAttAuto"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> ปิดเองที่เว็บเช็คชื่อ</label>
+                <select id="annPopAttAuto" class="form-control"><option value="-1">เหมือนเว็บส่งงาน</option><option value="0">ไม่ปิดเอง (ต้องกดรับทราบ)</option><option value="8">8 วินาที</option><option value="10">10 วินาที</option><option value="15">15 วินาที</option><option value="20">20 วินาที</option><option value="30">30 วินาที</option><option value="60">60 วินาที</option></select>
+                <small>เช่น เว็บส่งงานไม่ปิดเอง (ต้องกดรับทราบ) แต่เว็บเช็คชื่อปิดเองใน 15 วินาที — ครูเปิดเว็บเช็คชื่อเพื่อเช็คชื่อให้เร็ว</small></div>
+              <div class="ann-pop-auto"><label for="annPopAuto"><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> ปิดเองอัตโนมัติ</label>
+                <select id="annPopAuto" class="form-control"><option value="0">ไม่ปิดเอง (ต้องกดรับทราบ)</option><option value="8">8 วินาที — ข้อความสั้น</option><option value="10">10 วินาที</option><option value="15">15 วินาที — มีรูป</option><option value="20">20 วินาที — โปสเตอร์ / ตาราง</option><option value="30">30 วินาที</option><option value="60">60 วินาที</option></select>
+                <small>แตะ / เลื่อนอ่าน / ชี้เมาส์บนป็อปอัป = หยุดนับ · ปิดเองถือว่ายังไม่ได้ติ๊ก "ไม่ต้องแสดงอีก"</small></div>
+              <div class="ann-pop-img">
+                <input type="file" id="annPopFile" accept="image/*" hidden />
+                <div class="ann-pop-prev" id="annPopPrev" hidden><img id="annPopImg" alt="" /><button type="button" class="ann-pop-rm" id="annPopRm" aria-label="เอารูปออก"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
+                <button type="button" class="ann-pop-pick" id="annPopPick"><i class="fa-solid fa-image" aria-hidden="true"></i> แนบรูปในป็อปอัป (ไม่บังคับ) เช่น โปสเตอร์</button>
+              </div>
+              <label class="ann-pop-rd" id="annPopResetRow" hidden><input type="checkbox" id="annPopReset" /> แสดงป็อปอัปนี้ใหม่ให้ทุกคน (รวมคนที่ติ๊กไม่แสดงอีกแล้ว)</label>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-primary" type="submit" id="annSubmitBtn">เพิ่มประกาศ</button>
+            <button class="btn btn-secondary" type="button" id="annPreviewBtn" hidden title="ดูหน้าตาป็อปอัปก่อนเผยแพร่ (ไม่บันทึก ไม่มีใครเห็น)"><i class="fa-solid fa-eye" aria-hidden="true"></i> พรีวิว</button>
+            <button class="btn btn-ghost btn-close" type="button" id="annModalClose">ยกเลิก</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+
+  </div>
+
+  <!-- Add/edit calendar event modal (เดิมเป็นฟอร์มฝังอยู่ในหน้า ตั้งแต่ V11.0 เปลี่ยนเป็นป็อปอัป)
+       ตั้งแต่เวอร์ชันถัดจาก V11.2: แบ่งเป็น 2 แท็บ (ระยะเวลา/ประเภทงาน) และ "ประเภทงาน" กลายเป็นช่องบังคับเลือกเสมอ
+       (เลิกมี "กำหนดการทั่วไป" ที่ไม่ผูกประเภทงานแล้ว — กำหนดงานทุกรายการต้องมาจากระบบกลางเท่านั้น) ช่อง "หัวข้อ" ที่เคยกรอก
+       เองถูกตัดออกจากฟอร์มไปเลย เพราะหัวข้อ = ชื่อประเภทงานเสมอ (คำนวณฝั่ง Worker ให้อัตโนมัติ ไม่ต้องส่งหัวข้อมาจากหน้าเว็บอีกต่อไป) -->
+  <div class="modal-backdrop" id="eventModal" hidden>
+    <div class="modal-box modal-box-wide">
+      <button type="button" class="modal-close-x" id="eventModalCloseX" aria-label="ปิด">✕</button>
+      <h3 id="eventModalTitle">เพิ่มกำหนดการ</h3>
+      <div id="createEventError" class="error-box" hidden></div>
+      <!-- 1.81: เลือกชนิดก่อน — กำหนดส่งงาน (ฟอร์มเดิม) / กิจกรรม (แจ้งให้ทราบ ไม่ต้องส่งงาน) · แก้ไขแล้วเปลี่ยนชนิดไม่ได้ -->
+      <div class="evk" id="evKindPick" role="radiogroup" aria-label="ชนิดกำหนดการ">
+        <button type="button" class="evk-card on" data-kind="deadline" role="radio" aria-checked="true"><i class="fa-solid fa-file-arrow-up evk-ic dl" aria-hidden="true"></i><span><b>กำหนดส่งงาน</b><small>ครูต้องส่งงาน ขึ้นในเช็คลิสต์</small></span></button>
+        <button type="button" class="evk-card" data-kind="activity" role="radio" aria-checked="false"><i class="fa-solid fa-flag evk-ic ac" aria-hidden="true"></i><span><b>กิจกรรม</b><small>แจ้งให้ทราบ ไม่ต้องส่งงาน</small></span></button>
+      </div>
+      <form id="createEventForm" style="text-align:left;">
+        <input type="hidden" id="evEditId" value="" />
+        <input type="hidden" id="evKind" value="deadline" />
+
+        <div id="evActivityWrap" hidden>
+          <div class="field">
+            <label for="evActTitle">ชื่อกิจกรรม</label>
+            <input id="evActTitle" type="text" maxlength="150" placeholder="เช่น กิจกรรมวันคริสต์มาส" />
+          </div>
+          <div class="field">
+            <label>สีของกิจกรรม <span class="opt">(อัตโนมัติ = ระบบจัดสีให้ไม่ซ้ำกับกิจกรรมใกล้กัน)</span></label>
+            <div class="ev-color" id="evActColor" role="radiogroup" aria-label="สีของกิจกรรม"></div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="evActDate">วันที่เริ่ม <span class="opt" id="evActDateTh"></span></label>
+              <input id="evActDate" type="date" />
+            </div>
+            <div class="field">
+              <label for="evActEndDate">ถึงวันที่ <span class="opt" id="evActEndDateTh">(ไม่บังคับ)</span></label>
+              <input id="evActEndDate" type="date" />
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="evActTimeStart">เวลา <span class="opt">(ไม่บังคับ)</span></label>
+              <div class="evk-time"><input id="evActTimeStart" type="time" aria-label="เวลาเริ่ม" /><span>–</span><input id="evActTimeEnd" type="time" aria-label="เวลาสิ้นสุด" /></div>
+            </div>
+            <div class="field">
+              <label for="evActLocation">สถานที่ <span class="opt">(ไม่บังคับ)</span></label>
+              <input id="evActLocation" type="text" maxlength="150" placeholder="เช่น หอประชุมโรงเรียน" />
+            </div>
+          </div>
+          <div class="field" id="evActOwnerField">
+            <label>เจ้าของกิจกรรม</label>
+            <div class="evk-seg" id="evActOwnerSeg">
+              <button type="button" class="on" data-owner="dept"><i class="fa-solid fa-sitemap" aria-hidden="true"></i> กลุ่มบริหารงาน</button>
+              <button type="button" data-owner="subject"><i class="fa-solid fa-book" aria-hidden="true"></i> กลุ่มสาระการเรียนรู้</button>
+            </div>
+            <select id="evActOwnerGroup" aria-label="กลุ่มเจ้าของกิจกรรม"></select>
+            <div class="hint">สีในปฏิทินใช้ "สีของกิจกรรม" ด้านบน</div>
+          </div>
+          <div class="field">
+            <label>สำหรับ</label>
+            <div id="evActAudPick"></div>
+          </div>
+          <div class="field">
+            <label for="evActMessage">รายละเอียด <span class="opt">(ไม่บังคับ)</span></label>
+            <textarea id="evActMessage" placeholder="เช่น ขอเชิญครูและนักเรียนร่วมกิจกรรม"></textarea>
+          </div>
+          <!-- 2.00.1: ไฟล์แนบ + ลิงก์ของกิจกรรม (ย้ายช่องเดียวกับงานที่ต้องส่งมาไว้ตรงนี้เมื่อเลือก "กิจกรรม") -->
+          <div id="evActAttach"></div>
+          <div class="field-row">
+            <div class="field">
+              <label for="evActYear">ปีการศึกษา</label>
+              <select id="evActYear"></select>
+            </div>
+            <div class="field">
+              <label for="evActSem">ภาคเรียน</label>
+              <select id="evActSem">
+                <option value="1">ภาคเรียนที่ 1</option>
+                <option value="2">ภาคเรียนที่ 2</option>
+                <option value="summer">ภาคฤดูร้อน</option>
+              </select>
+            </div>
+          </div>
+          <div class="hint" style="margin:2px 0 6px;">ระบบคำนวณปีการศึกษา/ภาคเรียนจากวันที่ให้อัตโนมัติ (แก้ได้) — ใช้สำหรับตัวกรอง</div>
+          <label class="evk-chk"><input type="checkbox" id="evActNotify" /><span><b>แจ้งเตือนในกระดิ่ง</b><small>แจ้งทุกคนที่เกี่ยวข้องตอนเพิ่ม และเตือนอีกครั้ง 1 วันก่อนกิจกรรมและวันกิจกรรม</small></span></label>
+          <label class="evk-chk"><input type="checkbox" id="evActRepeat" /><span><b>ทำซ้ำทุกปี</b><small>เช่น วันคริสต์มาส วันไหว้ครู — แสดงในปฏิทินปีถัดไปให้อัตโนมัติ</small></span></label>
+          <!-- 1.92: การเช็คชื่อในเว็บเช็คชื่อนักเรียน (แทนช่องติ๊ก "หยุดเรียน ไม่ต้องเช็คชื่อ" ของ 1.89) -->
+          <div class="field" id="evAttField" style="margin-top:8px;">
+            <label>การเช็คชื่อ (เว็บเช็คชื่อนักเรียน)</label>
+            <div class="att-seg" id="evAttMode" role="radiogroup" aria-label="การเช็คชื่อ">
+              <button type="button" data-att="" class="on" role="radio">ไม่เกี่ยวกับการเช็คชื่อ</button>
+              <button type="button" data-att="holiday" role="radio">วันหยุด</button>
+              <button type="button" data-att="noclass" role="radio">หยุดเรียนบางคาบ</button>
+              <button type="button" data-att="activity" role="radio">จัดกิจกรรม</button>
+            </div>
+            <div class="hint" id="evAttHint" style="margin-top:6px;">ไม่มีผลกับเว็บเช็คชื่อ</div>
+            <div id="evAttDetail" hidden>
+              <div class="att-box">
+                <b>นักเรียนที่เกี่ยวข้อง</b>
+                <div class="att-seg" id="evAttScope" role="radiogroup" aria-label="นักเรียนที่เกี่ยวข้อง">
+                  <button type="button" data-scope="all" class="on" role="radio">ทั้งโรงเรียน</button>
+                  <button type="button" data-scope="pick" role="radio">เลือกระดับชั้น / ห้อง</button>
+                </div>
+                <div id="evAttPick" hidden></div>
+              </div>
+              <div class="att-box" id="evAttDaysBox">
+                <b>คาบที่<span id="evAttDaysWord">จัดกิจกรรม</span> <small class="hint" style="font-weight:400;">(เลือกแยกรายวัน · A = เขตพื้นที่ · B = เข้าแถว)</small></b>
+                <div id="evAttDays"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="evDeadlineWrap">
+        <!-- 1.81.1: ฟอร์มเดียว ไม่แยกแท็บ (เดิม "ระยะเวลา" / "ประเภทงาน") — คง id evTab-category / evTab-period ไว้เป็นกลุ่มช่อง -->
+        <div class="ev-tab-panel active" id="evTab-category">
+          <div class="field">
+            <label for="evCategory">ประเภทงาน</label>
+            <select id="evCategory"></select>
+            <div class="hint">ใช้ "ชื่อประเภทงาน" เป็นหัวข้อกำหนดการ และคำนวณสถานะการส่งงานในหน้า "สรุปการส่งงาน"</div>
+            <div class="hint" id="evNoCategoryHint" hidden>ยังไม่มีประเภทงานในระบบ — ไปเพิ่มที่หน้า "ตั้งค่าระบบ" แท็บ "ข้อมูลหลัก" ก่อน ถึงจะเพิ่มกำหนดการได้</div>
+          </div>
+          <!-- 1.88: ส่งกี่รอบ — ครั้งเดียว / ทุกเดือน / กำหนดเอง (แต่ละรอบเป็นกำหนดการแยกในปฏิทิน) -->
+          <div class="field" id="evRoundsField">
+            <label>ส่งกี่รอบ</label>
+            <div class="evk-seg" id="evRoundSeg">
+              <button type="button" class="on" data-rmode="once">ครั้งเดียว</button>
+              <button type="button" data-rmode="monthly"><i class="fa-solid fa-calendar-week" aria-hidden="true"></i> ทุกเดือน</button>
+              <button type="button" data-rmode="custom"><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i> กำหนดเอง</button>
+            </div>
+          </div>
+          <div id="evRoundInfo" class="ev-round-info" hidden></div>
+          <div class="field-row" id="evOnceDates">
+            <div class="field">
+              <label for="evDate"><span id="evDateLbl">วันที่เริ่มต้น</span> <span class="opt" id="evDateTh"></span></label>
+              <input id="evDate" type="date" />
+            </div>
+            <div class="field" id="evEndDateField">
+              <label for="evEndDate">วันที่สิ้นสุด <span class="opt" id="evEndDateTh"></span></label>
+              <input id="evEndDate" type="date" />
+            </div>
+          </div>
+          <div id="evBookWrap" hidden><!-- 2.38.4: สมุดโฮมรูม — ช่วงของเล่ม แยกจากช่วงส่ง -->
+            <div class="field-row">
+              <div class="field"><label for="evBookFrom"><i class="fa-solid fa-book-open ui-icon" aria-hidden="true"></i> ช่วงของเล่ม ตั้งแต่ <span class="opt">ไม่บังคับ</span></label><input id="evBookFrom" type="date" /></div>
+              <div class="field"><label for="evBookTo">ถึง</label><input id="evBookTo" type="date" /></div>
+            </div>
+            <p class="hint ev-book-hint" id="evBookHint"></p>
+          </div>
+          <div id="evMonthly" hidden>
+            <div class="field-row ev-row3">
+              <div class="field"><label for="evMFrom">ตั้งแต่เดือน</label><select id="evMFrom"></select></div>
+              <div class="field"><label for="evMTo">ถึงเดือน</label><select id="evMTo"></select></div>
+              <div class="field"><label for="evMDue">ครบกำหนด</label><select id="evMDue"></select></div>
+            </div>
+          </div>
+          <div id="evCustom" hidden>
+            <div class="field">
+              <label>วันครบกำหนดแต่ละรอบ</label>
+              <div id="evCustomList" class="ev-cust-list"></div>
+              <button type="button" class="ev-add-btn" id="evCustomAdd"><i class="fa-solid fa-plus" aria-hidden="true"></i> เพิ่มรอบ</button>
+            </div>
+          </div>
+          <div id="evRoundPreview" class="ev-rounds" hidden></div>
+          <div class="field-row">
+            <div class="field">
+              <label for="evYear">ปีการศึกษา</label>
+              <select id="evYear"></select>
+            </div>
+            <div class="field">
+              <label for="evSemester">ภาคเรียน</label>
+              <select id="evSemester">
+                <option value="1">ภาคเรียนที่ 1</option>
+                <option value="2">ภาคเรียนที่ 2</option>
+                <option value="summer">ภาคฤดูร้อน</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="ev-tab-panel active" id="evTab-period">
+          <div class="field">
+            <label>สำหรับ</label>
+            <!-- 1.68: ทั้งหมด / กลุ่มบริหารงาน (1 กลุ่มขึ้นไป) / รายบุคคล (1 คนขึ้นไป) -->
+            <div id="evAudPick"></div>
+          </div>
+          <div class="field">
+            <label for="evMessage">รายละเอียดเพิ่มเติม <span class="opt">(ไม่บังคับ)</span></label>
+            <textarea id="evMessage" placeholder="ข้อความที่จะแสดงให้ครูเห็นในปฏิทิน"></textarea>
+          </div>
+          <!-- 1.97: ฟอร์ม/ไฟล์ตัวอย่าง (2.01.0: สูงสุด 10 · เก็บในโฟลเดอร์ของรายการนี้ · ลบรายการ = ลบไฟล์ทั้งหมด) -->
+          <div class="field" id="evSamplesField">
+            <label>ฟอร์ม / ไฟล์แนบ <span class="opt">(ไม่บังคับ · เลือกหลายไฟล์พร้อมกันได้ · สูงสุด 100 ไฟล์ · เก็บในโฟลเดอร์ของรายการนี้ใน Drive)</span></label>
+            <div id="evSamples" class="ev-samples"></div>
+            <button type="button" class="ev-add-btn" id="evSampleAdd"><i class="fa-solid fa-upload" aria-hidden="true"></i> อัปโหลดไฟล์</button>
+            <input type="file" id="evSampleInput" multiple hidden />
+            <div class="hint">เช่น แบบฟอร์มให้ครูดาวน์โหลดไปกรอก หรือตัวอย่างงานที่ทำเสร็จแล้ว · เก็บใน Google Drive ของโรงเรียน (โฟลเดอร์ "ฟอร์มตัวอย่าง")</div>
+          </div>
+          <!-- 1.88: ลิงก์แนบ (สูงสุด 3) — ครูเห็นเป็นปุ่ม -->
+          <div class="field" id="evLinksField">
+            <label>ลิงก์แนบ <span class="opt">(ไม่บังคับ · สูงสุด 3 ลิงก์)</span></label>
+            <div id="evLinks" class="ev-links"></div>
+            <button type="button" class="ev-add-btn" id="evLinkAdd"><i class="fa-solid fa-plus" aria-hidden="true"></i> เพิ่มลิงก์</button>
+            <div class="hint">ครูเห็นเป็นปุ่ม (ไม่ใส่ข้อความบนปุ่ม = "เปิดลิงก์") · ใส่ได้เฉพาะลิงก์ที่ขึ้นต้นด้วย https://</div>
+          </div>
+          <!-- 1.88: การตรวจ (เฉพาะงานที่ต้องส่ง) -->
+          <div class="field" id="evReviewField">
+            <label>การตรวจ</label>
+            <div class="evk-seg" id="evReviewSeg">
+              <button type="button" class="on" data-rvmode=""><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> <span id="evRvLbl">ตรวจงาน</span></button>
+              <button type="button" data-rvmode="none"><i class="fa-solid fa-check" aria-hidden="true"></i> ดูแค่ว่าส่งแล้ว</button>
+            </div>
+          </div>
+          <!-- 1.93: งานตรวจรายคน — ให้ครูกด "แจ้งว่าส่งแล้ว" ได้ (ตั้งต่อกำหนดการ) -->
+          <label class="evk-chk" id="evSelfReportWrap" hidden><input type="checkbox" id="evSelfReport" /><span><b>ให้ครูกด "แจ้งว่าส่งแล้ว" ได้</b><small>ประเภทงานนี้เจ้าหน้าที่ตรวจรับรายคน — ถ้าเปิด ครูกดแจ้งในหน้าแรกได้ (เจ้าหน้าที่ยังต้องติ๊ก "ได้รับแล้ว" เอง)</small></span></label>
+          <label class="evk-chk" id="evApplySeriesWrap" hidden><input type="checkbox" id="evApplySeries" /><span><b>ใช้กับทุกรอบของงานนี้</b><small>สำหรับ · รายละเอียด · ลิงก์แนบ · การตรวจ · การแสดงในปฏิทินโรงเรียน · ผู้รับผิดชอบ (วันที่แก้เฉพาะรอบนี้)</small></span></label>
+        </div>
+
+        </div><!-- /evDeadlineWrap -->
+
+        <!-- 1.94: ผู้รับผิดชอบ (หลายคนได้) — แสดงในปฏิทินโรงเรียน · คนที่เลือกจากรายชื่อเข้าหน้าสรุปการส่งงานเห็น/ตรวจงานนี้ได้ -->
+        <div class="field ev-resp-field">
+          <label><i class="fa-solid fa-user-check" aria-hidden="true"></i> ผู้รับผิดชอบ <span class="opt">(ไม่บังคับ · เลือกได้หลายคน)</span></label>
+          <div id="evRespPick"></div>
+          <div class="hint" id="evRespHint">ครูที่เลือกจากรายชื่อจะเห็นงานนี้ในหน้า "สรุปการส่งงาน" (เฉพาะงานที่รับผิดชอบ) และตรวจงาน/ตรวจรับได้ · ช่องข้อความใช้แสดงในปฏิทินโรงเรียน (ว่าง = กลุ่มเจ้าของงาน)</div>
+        </div>
+        <!-- 1.93: ปฏิทินโรงเรียน — การแสดง (ใช้ทั้งกำหนดส่งงานและกิจกรรม) -->
+        <div class="ev-sc-box" id="evScBox">
+          <b><i class="fa-solid fa-calendar-week" aria-hidden="true"></i> แสดงในปฏิทินโรงเรียน</b>
+          <div class="evk-seg" id="evScSeg" role="radiogroup" aria-label="การแสดงในปฏิทินโรงเรียน">
+            <button type="button" data-sc="none">ไม่แสดง</button>
+            <button type="button" data-sc="first">วันแรก</button>
+            <button type="button" data-sc="last">วันสุดท้าย</button>
+            <button type="button" data-sc="ends">วันแรก+สุดท้าย</button>
+            <button type="button" data-sc="range">แสดงเป็นช่วง</button>
+          </div>
+          <div class="hint" id="evScHint"></div>
+          <!-- 1.97: แสดงเฉพาะปฏิทินโรงเรียน (ไม่ขึ้นในรายการ/เช็คลิสต์/กระดิ่งของครู) -->
+          <label class="evk-chk" style="margin-top:8px"><input type="checkbox" id="evCalOnly" /><span><b>แสดงในปฏิทินโรงเรียนเท่านั้น</b><small>ไม่ขึ้นในรายการกำหนดส่งงาน เช็คลิสต์ และกระดิ่งแจ้งเตือนของครู — เหมาะกับงานที่ผู้รับผิดชอบคนเดียวทำ เช่น รายงานวันลาประจำเดือน</small></span></label>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn btn-success" type="submit" id="evSubmitBtn">เพิ่มกำหนดการ</button>
+          <button class="btn btn-ghost btn-close" type="button" id="eventModalClose">ยกเลิก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 1.88: เพิ่มรอบให้งานแบบหลายรอบ -->
+  <div class="modal-backdrop" id="roundModal" hidden>
+    <div class="modal-box">
+      <button type="button" class="modal-close-x" id="roundModalCloseX" aria-label="ปิด">✕</button>
+      <h3 id="roundModalTitle">เพิ่มรอบ</h3>
+      <div id="roundModalError" class="error-box" hidden></div>
+      <div class="field"><label for="rdLabel">ชื่อรอบ</label><input id="rdLabel" type="text" maxlength="40" placeholder="เช่น เม.ย. 2570" /><div class="hint">แสดงในปฏิทินเป็น "ชื่องาน (ชื่อรอบ)"</div></div>
+      <div class="field-row">
+        <div class="field"><label for="rdDate">เริ่มส่งได้</label><input id="rdDate" type="date" /></div>
+        <div class="field"><label for="rdEnd">ครบกำหนด</label><input id="rdEnd" type="date" /></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-success" type="button" id="roundModalOk"><i class="fa-solid fa-check" aria-hidden="true"></i> เพิ่มรอบ</button>
+        <button class="btn btn-ghost btn-close" type="button" id="roundModalClose">ยกเลิก</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-footer"></div>
+
+  <script src="assets/api.js?v=2.41.3.021226"></script>
+  <script src="assets/pages/announce.js?v=2.41.3.021226"></script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<!-- 2.34.3: CSP — สคริปต์โหลดได้เฉพาะไฟล์ของเว็บเอง (กัน XSS) · ส่งข้อมูลได้เฉพาะ Worker / Google · ถ้าย้าย Worker ไปโดเมนอื่น ต้องเพิ่มใน connect-src -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://*.workers.dev https://script.google.com https://script.googleusercontent.com https://*.googleapis.com https://drive.google.com https://*.googleusercontent.com; frame-src 'self' blob: https://drive.google.com https://docs.google.com https://*.google.com; media-src 'self' blob: https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<!-- 1.80: PWA — ติดตั้งลงหน้าจอหลัก/คอมได้ (manifest + ไอคอน · sw.js ลงทะเบียนใน api.js) -->
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#0b6fcc" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/app-directory-32.png?v=2.32.0" />
+<link rel="apple-touch-icon" href="icons/app-directory-180.png?v=2.32.0" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="BNK Academic Hub" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<script src="assets/pages/common-ac11be51.js?v=2.41.3.021226"></script>
+<title>ทำเนียบบุคลากรโรงเรียน — BNKAcademicHub</title>
+<!-- 2.31.1: เว็บย่อตอนส่งลิงก์ (LINE / Facebook) -->
+<meta name="description" content="ระบบงานวิชาการสำหรับครู — วิชาการ · ส่งงาน · คำสั่ง · โรงเรียนบุ่งคล้านคร" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="BNKAcademicHub" />
+<meta property="og:title" content="ทำเนียบบุคลากรโรงเรียน — BNKAcademicHub" />
+<meta property="og:description" content="ระบบงานวิชาการสำหรับครู — วิชาการ · ส่งงาน · คำสั่ง · โรงเรียนบุ่งคล้านคร" />
+<meta property="og:url" content="https://bnkacademic-commits.github.io/bnk-academic-hub-web/directory.html" />
+<meta property="og:image" content="https://bnkacademic-commits.github.io/bnk-academic-hub-web/assets/og.jpg?v=2.31.1" />
+<meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<!-- Tailwind CDN ที่เคยฝังไว้ตรงนี้ถูกเอาออกแล้ว (ตั้งแต่ V11.8.3) — สาเหตุที่แท้จริงของปัญหาช่องกรอกข้อมูล "ชิดขอบซ้าย"
+     ที่ผู้ใช้แจ้งซ้ำหลายรอบ ยืนยันด้วยเครื่องคอมที่เพิ่งซื้อใหม่ไม่เคยตั้งค่าอะไรก็ยังเป็น + คอนโซล DevTools แสดง
+     getComputedStyle(...).paddingLeft = "0px" จริง ทั้งที่ style.css ที่เซิร์ฟเวอร์ส่งออกมาตรงกับซอร์สทุกตัวอักษร:
+     สคริปต์ Tailwind CDN ตัวนี้เดิมใส่ไว้แค่ช่วงออกแบบเพื่ออ้างอิงโทนสีเท่านั้น (ไม่มี class ของ Tailwind ใช้งานจริงในเว็บเลย
+     สักจุด — เช็คแล้วทั้ง 5 หน้า) แต่ตัว CDN สร้าง Preflight (CSS reset มาตรฐานของ Tailwind ที่ตั้ง padding/border ของ
+     input ทุกตัวเป็น 0 เพื่อ "ล้างค่า default ของเบราว์เซอร์") แล้วแทรกสไตล์ของตัวเองเข้า <head> ทีหลัง (browser ประมวลผล
+     script แบบ async หลังโหลดเน็ตเวิร์กเสร็จ) ทำให้ชนะลำดับ cascade ทับ padding: 10px 28px ที่ style.css ของเราตั้งไว้
+     โดยไม่มีทางแก้จากฝั่ง style.css เองเลย (เพราะ specificity เท่ากัน ผู้มาทีหลังชนะ) — เกิดเฉพาะตอนเน็ตเวิร์กโหลด CDN
+     สำเร็จเท่านั้น (อธิบายได้ว่าทำไมตอนแรกผมทดสอบในเครื่องแล้วไม่เจอปัญหา เพราะเครื่องทดสอบบล็อกการเรียก CDN ภายนอกไว้)
+     ลบสคริปต์นี้ทิ้งเลยปลอดภัย 100% เพราะไม่มีอะไรในเว็บพึ่งพา class ของ Tailwind อยู่จริง -->
+<!-- Font Awesome ฝังไฟล์ไว้ในเว็บเอง (ไม่พึ่ง CDN ภายนอก ตามแนวทางเดิมของโปรเจกต์ เหมือนฟอนต์ Sarabun) -->
+<link rel="stylesheet" href="assets/fontawesome/css/fontawesome.min.css" />
+<link rel="stylesheet" href="assets/fontawesome/css/solid.min.css" />
+<link rel="stylesheet" href="assets/style.css?v=2.41.3.021226" />
+<!-- 1.56: ธีมสีจากค่าที่จำไว้ (ใส่หลัง style.css ให้ทับค่าเริ่มต้น) — ดู applyThemeColor ใน api.js -->
+<script src="assets/pages/common-2ec322a4.js?v=2.41.3.021226"></script>
+<style>
+  .dir-section { margin-bottom: 22px; }
+  .dir-section-title { display: flex; align-items: center; gap: 8px; font-size: 1.05rem; font-weight: 800; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 2px solid var(--primary-light); color: var(--primary-dark); }
+  .dir-section-title .dir-count { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+  .dir-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .dir-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 12px; text-align: center; box-shadow: var(--shadow); }
+  a.dir-link { display: block; color: inherit; text-decoration: none; transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; }
+  a.dir-link:hover, a.dir-link:focus-visible { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--primary); outline: none; }
+  .dir-card.dir-exec { border-color: var(--primary); }
+  .dir-avatar { width: 84px; height: 84px; border-radius: 50%; margin: 0 auto 10px; overflow: hidden; background: var(--primary-light); color: var(--primary-dark); display: flex; align-items: center; justify-content: center; }
+  .dir-exec .dir-avatar { width: 104px; height: 104px; }
+  .dir-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .dir-avatar svg { width: 55%; height: 55%; display: block; }
+  .dir-name { font-weight: 700; font-size: 0.98rem; line-height: 1.3; }
+  .dir-pos { color: var(--text-muted); font-size: 0.84rem; margin-top: 3px; }
+  .dir-sub { font-size: 0.78rem; margin-top: 4px; color: var(--primary-dark); font-weight: 600; }
+  .dir-sub.muted { color: var(--text-muted); font-weight: 500; }
+  .dir-head { display: inline-block; margin-top: 6px; padding: 2px 10px; border-radius: 999px; background: var(--warn-light); color: var(--warn); font-size: 0.74rem; font-weight: 700; }
+  .dir-notice { text-align: center; color: var(--text-muted); padding: 40px 10px; }
+  /* ---- ปุ่มสลับมุมมอง ---- */
+  .dir-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px 14px; flex-wrap: wrap; margin: 0 0 14px; }
+  .dir-filters { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; }
+  .dir-filters .dir-label { font-size: 0.85rem; font-weight: 700; color: var(--text-muted); }
+  .dir-filters select { width: auto; min-width: 190px; max-width: 100%; padding: 7px 12px; font-size: 0.88rem; }
+  .dir-toolbar > *, .dir-filters { max-width: 100%; min-width: 0; }
+  .dir-filters select { flex: 1 1 190px; min-width: 0; }
+  @media (max-width: 560px) {
+    .dir-filters .dir-label { width: 100%; }
+    .dir-groupby { display: flex; width: 100%; }
+    .dir-groupby button { flex: 1 1 0; justify-content: center; padding: 7px 8px; font-size: 0.8rem; line-height: 1.3; }
+    .dir-filters select { flex-basis: 100%; }
+    /* 2.02.0: มือถือ — การ์ด 2 คอลัมน์ รูปเล็กลง (เดิมแถวละ 1 ใบ ต้องเลื่อนยาวมาก) */
+    .dir-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .dir-card { padding: 12px 8px; }
+    .dir-avatar, .dir-exec .dir-avatar { width: 64px; height: 64px; margin-bottom: 8px; }
+    .dir-name { font-size: 0.82rem; overflow-wrap: anywhere; }
+    .dir-pos { font-size: 0.72rem; }
+    .dir-sub, .dir-head { font-size: 0.68rem; }
+  }
+  .dir-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; background: var(--surface); }
+  .dir-toggle button { border: 0; background: transparent; color: var(--text-muted); font: inherit; font-size: 0.85rem; font-weight: 700; padding: 7px 16px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .dir-toggle button[aria-pressed="true"] { background: var(--primary); color: #fff; }
+  .dir-toggle button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+  /* ---- มุมมองผังองค์กร (แบบเส้นโครง) ---- */
+  .tree-hint { display: none; text-align: center; color: var(--text-muted); font-size: 0.8rem; margin: 0 0 6px; }
+  .tree-hint.show { display: block; }
+  .tree-wrap { overflow-x: auto; padding: 4px 4px 18px; -webkit-overflow-scrolling: touch; }
+  /* 2.01.0: กดค้างที่พื้นที่ว่างแล้วลากเพื่อเลื่อน (เมาส์ / นิ้ว) */
+  .tree-wrap { cursor: grab; } .tree-wrap.dragging { cursor: grabbing; user-select: none; } .tree-wrap .tn, .tree-wrap button, .tree-wrap a { cursor: pointer; }
+  .tree { --tl: #9aa5c4; display: flex; flex-direction: column; align-items: center; width: max-content; margin: 0 auto; }
+  [data-theme="dark"] .tree { --tl: #5b6685; }
+  .tree ul { padding-top: 22px; position: relative; display: flex; justify-content: center; margin: 0; }
+  .tree li { list-style: none; text-align: center; position: relative; padding: 22px 10px 0; }
+  .tree li::before, .tree li::after { content: ''; position: absolute; top: 0; right: 50%; width: 50%; height: 22px; border-top: 2px solid var(--tl); }
+  .tree li::after { right: auto; left: 50%; border-left: 2px solid var(--tl); }
+  .tree li:only-child::before, .tree li:only-child::after { display: none; }
+  .tree li:only-child { padding-top: 0; }
+  .tree li:first-child::before, .tree li:last-child::after { border: 0; }
+  .tree li:last-child::before { border-right: 2px solid var(--tl); border-radius: 0 8px 0 0; }
+  .tree li:first-child::after { border-radius: 8px 0 0 0; }
+  .tree ul ul::before { content: ''; position: absolute; top: 0; left: 50%; border-left: 2px solid var(--tl); height: 22px; }
+  .tree .bus > ul { padding-top: 34px; align-items: flex-start; }
+  .tree .bus > ul::before { content: ''; position: absolute; top: 0; left: 50%; border-left: 2px solid var(--tl); height: 34px; }
+  .tree .bus > ul > li { padding-top: 22px; }
+  .tree .bus > ul > li:only-child::before { display: block; right: auto; left: 50%; width: 0; border: 0; border-left: 2px solid var(--tl); border-radius: 0; }
+  .tree .bus.noroot > ul { padding-top: 0; }
+  .tree .bus.noroot > ul::before { display: none; }
+  .tn { position: relative; display: inline-block; width: 190px; box-sizing: border-box; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px 8px; box-shadow: var(--shadow); text-align: center; color: inherit; text-decoration: none; vertical-align: top; }
+  a.tn-link { transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; }
+  a.tn-link:hover, a.tn-link:focus-visible { transform: translateY(-2px); box-shadow: var(--shadow-lg); border-color: var(--primary); outline: none; }
+  /* 1.46.121026: ชี้เมาส์ที่การ์ดแล้วไม่ขีดเส้นใต้ตัวหนังสือ — บอกด้วยแอนิเมชันการ์ด (ยก + เงา + ขอบสีหลัก) อย่างเดียว */
+  a.dir-link, a.dir-link *, a.tn-link, a.tn-link * { text-decoration: none !important; }
+  a.dir-link:hover .dir-avatar, a.tn-link:hover .tav { transform: scale(1.05); }
+  .dir-avatar, .tav { transition: transform 0.18s ease; }
+  .tn.ex1 { width: 220px; border: 2px solid var(--primary); }
+  .tn.ex2 { width: 200px; border-color: var(--primary); }
+  .tn.head { border: 2px solid #f59e0b; }
+  .tav { width: 54px; height: 54px; border-radius: 50%; margin: 0 auto 6px; overflow: hidden; background: var(--primary-light); color: var(--primary-dark); display: flex; align-items: center; justify-content: center; }
+  .tn.ex1 .tav { width: 70px; height: 70px; }
+  .tav img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tav svg { width: 55%; height: 55%; display: block; }
+  /* ชื่อ-สกุลบรรทัดเดียวเสมอ (ไม่ตัดขึ้นบรรทัดใหม่) — ชื่อยาวจะ "ย่อขนาดตัวอักษร" ให้พอดีกรอบ (fitTreeNames ใน JS ตั้งแต่ 1.41.111026) ตัดท้ายด้วย … เฉพาะกรณีย่อถึงขนาดเล็กสุดแล้วยังไม่พอ */
+  .tname { font-weight: 700; font-size: 0.82rem; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tn-empty { position: relative; background: var(--surface) !important; width: 190px; box-sizing: border-box; padding: 10px 8px; border: 2px dashed var(--border); border-radius: 14px; color: var(--text-muted); font-size: 0.78rem; }
+  .tpos { color: var(--text-muted); font-size: 0.76rem; margin-top: 2px; }
+  .tsub.muted { background: transparent; color: var(--text-muted); font-weight: 500; }
+  .tsub { display: inline-block; margin-top: 4px; padding: 1px 8px; border-radius: 10px; background: var(--warn-light); color: var(--warn); font-size: 0.68rem; font-weight: 700; line-height: 1.4; }
+  .gtitle { display: inline-block; width: 190px; box-sizing: border-box; padding: 5px 12px; border-radius: 12px; background: var(--primary-light); color: var(--primary-dark); font-size: 0.8rem; font-weight: 800; line-height: 1.35; }
+  .vlist { position: relative; margin: 0 auto; }
+  .vlist::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 2px solid var(--tl); }
+  .vitem { position: relative; padding-top: 14px; }
+</style>
+</head>
+<body class="bx-page dr-page">
+  <div id="app-topbar"></div>
+  <div class="container">
+    <!-- 2.32.0: หัวแบบทางการ (ตราโรงเรียน + เส้นเหลือง) -->
+    <header class="drx-hero">
+      <img class="drx-logo" src="assets/school-emblem.png?v=2.32.0" alt="" />
+      <h1>ทำเนียบบุคลากร</h1>
+      <p id="dirSub">คณะผู้บริหารและครู/บุคลากรของโรงเรียน</p>
+    </header>
+    <div class="dir-toolbar"><div class="dir-filters"><span class="dir-label">จัดกลุ่มตาม</span><div class="dir-toggle dir-groupby" role="group" aria-label="เลือกวิธีจัดกลุ่ม"><button type="button" data-group="subject" aria-pressed="true">กลุ่มสาระการเรียนรู้</button><button type="button" data-group="dept" aria-pressed="false">กลุ่มบริหารงาน</button></div><select id="dirFilter" aria-label="กรอง"></select></div><div class="dir-toggle" role="group" aria-label="เลือกมุมมอง"><button type="button" id="dirViewTree" data-view="tree" aria-pressed="false"><i class="fa-solid fa-sitemap"></i> ผังองค์กร</button><button type="button" id="dirViewCards" data-view="cards" aria-pressed="false"><i class="fa-solid fa-th-large"></i> การ์ด</button></div></div>
+    <div id="dirRoot"><div class="loading">กำลังโหลด...</div></div>
+  </div>
+  <div id="app-footer"></div>
+  <script src="assets/api.js?v=2.41.3.021226"></script>
+  <script src="assets/pages/directory.js?v=2.41.3.021226"></script>
+</body>
+</html>

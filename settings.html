@@ -1,0 +1,1493 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<!-- 2.34.3: CSP — สคริปต์โหลดได้เฉพาะไฟล์ของเว็บเอง (กัน XSS) · ส่งข้อมูลได้เฉพาะ Worker / Google · ถ้าย้าย Worker ไปโดเมนอื่น ต้องเพิ่มใน connect-src -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://*.workers.dev https://script.google.com https://script.googleusercontent.com https://*.googleapis.com https://drive.google.com https://*.googleusercontent.com; frame-src 'self' blob: https://drive.google.com https://docs.google.com https://*.google.com; media-src 'self' blob: https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<!-- 1.80: PWA — ติดตั้งลงหน้าจอหลัก/คอมได้ (manifest + ไอคอน · sw.js ลงทะเบียนใน api.js) -->
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#0b6fcc" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2.04.1" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2.04.1" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="BNK Academic Hub" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<script src="assets/pages/common-ac11be51.js?v=2.41.3.021226"></script>
+<title>ตั้งค่าระบบ — BNKAcademicHub</title>
+<!-- 2.31.1: เว็บย่อตอนส่งลิงก์ (LINE / Facebook) -->
+<meta name="description" content="ระบบงานวิชาการสำหรับครู — วิชาการ · ส่งงาน · คำสั่ง · โรงเรียนบุ่งคล้านคร" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="BNKAcademicHub" />
+<meta property="og:title" content="ตั้งค่าระบบ — BNKAcademicHub" />
+<meta property="og:description" content="ระบบงานวิชาการสำหรับครู — วิชาการ · ส่งงาน · คำสั่ง · โรงเรียนบุ่งคล้านคร" />
+<meta property="og:url" content="https://bnkacademic-commits.github.io/bnk-academic-hub-web/settings.html" />
+<meta property="og:image" content="https://bnkacademic-commits.github.io/bnk-academic-hub-web/assets/og.jpg?v=2.31.1" />
+<meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<!-- Tailwind CDN ที่เคยฝังไว้ตรงนี้ถูกเอาออกแล้ว (ตั้งแต่ V11.8.3) — สาเหตุที่แท้จริงของปัญหาช่องกรอกข้อมูล "ชิดขอบซ้าย"
+     ที่ผู้ใช้แจ้งซ้ำหลายรอบ ยืนยันด้วยเครื่องคอมที่เพิ่งซื้อใหม่ไม่เคยตั้งค่าอะไรก็ยังเป็น + คอนโซล DevTools แสดง
+     getComputedStyle(...).paddingLeft = "0px" จริง ทั้งที่ style.css ที่เซิร์ฟเวอร์ส่งออกมาตรงกับซอร์สทุกตัวอักษร:
+     สคริปต์ Tailwind CDN ตัวนี้เดิมใส่ไว้แค่ช่วงออกแบบเพื่ออ้างอิงโทนสีเท่านั้น (ไม่มี class ของ Tailwind ใช้งานจริงในเว็บเลย
+     สักจุด — เช็คแล้วทั้ง 5 หน้า) แต่ตัว CDN สร้าง Preflight (CSS reset มาตรฐานของ Tailwind ที่ตั้ง padding/border ของ
+     input ทุกตัวเป็น 0 เพื่อ "ล้างค่า default ของเบราว์เซอร์") แล้วแทรกสไตล์ของตัวเองเข้า <head> ทีหลัง (browser ประมวลผล
+     script แบบ async หลังโหลดเน็ตเวิร์กเสร็จ) ทำให้ชนะลำดับ cascade ทับ padding: 10px 28px ที่ style.css ของเราตั้งไว้
+     โดยไม่มีทางแก้จากฝั่ง style.css เองเลย (เพราะ specificity เท่ากัน ผู้มาทีหลังชนะ) — เกิดเฉพาะตอนเน็ตเวิร์กโหลด CDN
+     สำเร็จเท่านั้น (อธิบายได้ว่าทำไมตอนแรกผมทดสอบในเครื่องแล้วไม่เจอปัญหา เพราะเครื่องทดสอบบล็อกการเรียก CDN ภายนอกไว้)
+     ลบสคริปต์นี้ทิ้งเลยปลอดภัย 100% เพราะไม่มีอะไรในเว็บพึ่งพา class ของ Tailwind อยู่จริง -->
+<!-- Font Awesome ฝังไฟล์ไว้ในเว็บเอง (ไม่พึ่ง CDN ภายนอก ตามแนวทางเดิมของโปรเจกต์ เหมือนฟอนต์ Sarabun) -->
+<link rel="stylesheet" href="assets/fontawesome/css/fontawesome.min.css" />
+<link rel="stylesheet" href="assets/fontawesome/css/solid.min.css" />
+<link rel="stylesheet" href="assets/style.css?v=2.41.3.021226" />
+<!-- 1.56: ธีมสีจากค่าที่จำไว้ (ใส่หลัง style.css ให้ทับค่าเริ่มต้น) — ดู applyThemeColor ใน api.js -->
+<script src="assets/pages/common-2ec322a4.js?v=2.41.3.021226"></script>
+</head>
+<body>
+  <div id="app-topbar"></div>
+
+  <div class="container">
+    <div class="page-header">
+      <h1>ตั้งค่าระบบ</h1>
+      <p id="settingsIntro">ตั้งค่าทั่วไปของเว็บไซต์ ข้อมูลหลักและข้อมูลกลุ่มบริหารงาน จัดการบัญชีผู้ใช้ และตรวจสอบประวัติการทำรายการ</p>
+    </div>
+
+    <!-- ลำดับแท็บตั้งแต่ V10.0: จัดการบัญชี เป็น Super Admin เท่านั้น (ตัดสิทธิ์เจ้าหน้าที่ฝ่ายวิชาการออก), "ประวัติการลบ" เปลี่ยนชื่อ+จำกัดสิทธิ์เป็น Super Admin เท่านั้น,
+         "Log ประกาศ" ถูกลบออก (ข้อมูลผู้แจ้งประกาศย้ายไปแสดงในแท็บ "ประกาศ" อยู่แล้ว) แทนที่ด้วย "ประวัติระบบ" ท้ายสุด ครอบคลุมทั้งค่าตั้งค่า/ประกาศ/กำหนดการ
+         "ระบบเว็บ" (ตั้งแต่เวอร์ชันถัดไปหลัง 1.21): แยกออกจาก "ทั่วไป" มาเป็นแท็บของตัวเอง ไม่ใช่ super-admin-only เพราะให้เจ้าหน้าที่ฝ่ายวิชาการจัดการ
+         "ภาคเรียน/ปีการศึกษาปัจจุบัน" ได้ด้วยตามที่ผู้ใช้ขอ (ส่วนอื่นของ "ทั่วไป" เช่น ชื่อเว็บ/โลโก้/ไอคอน ยังเป็น Super Admin เท่านั้นเหมือนเดิม) -->
+    <div class="tabs">
+      <button class="tab-btn active super-admin-only" data-tab="general"><i class="fa-solid fa-sliders" aria-hidden="true"></i> ทั่วไป</button>
+      <button class="tab-btn" data-tab="website"><i class="fa-solid fa-database" aria-hidden="true"></i> ข้อมูลหลัก</button>
+      <button class="tab-btn memo-feature" data-tab="deptinfo"><i class="fa-solid fa-sitemap" aria-hidden="true"></i> ข้อมูลกลุ่มบริหารงาน</button>
+      <button class="tab-btn super-admin-only" data-tab="accounts"><i class="fa-solid fa-users-gear" aria-hidden="true"></i> จัดการบัญชี</button>
+      <button class="tab-btn super-admin-only" data-tab="extlinks"><i class="fa-solid fa-globe" aria-hidden="true"></i> เว็บไซต์โรงเรียน</button>
+      <button class="tab-btn super-admin-only" data-tab="managers"><i class="fa-solid fa-user-shield" aria-hidden="true"></i> จัดการผู้ดูแล</button>
+      <button class="tab-btn super-admin-only" data-tab="log"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> ประวัติการส่งงานและลบงาน</button>
+      <button class="tab-btn" data-tab="systemlog"><i class="fa-solid fa-scroll" aria-hidden="true"></i> ประวัติระบบ</button>
+      <!-- ข้อมูลระบบ (1.46.121026): ทุกบัญชีเห็นแท็บนี้ — ส่วนพื้นที่เก็บข้อมูลเห็นเฉพาะ Super Admin ส่วน "เครดิต" ทุกคนเห็น
+           (ครู/ผู้บริหารเข้าหน้าตั้งค่าระบบได้ แต่เห็นเฉพาะแท็บนี้) — เดิม 1.45 เป็นแท็บ Signature Credit แยก -->
+      <button class="tab-btn" data-tab="devices"><i class="fa-solid fa-laptop" aria-hidden="true"></i> อุปกรณ์ที่เข้าสู่ระบบ</button>
+      <button class="tab-btn" data-tab="sysinfo"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> ข้อมูลระบบ</button>
+    </div>
+
+    <!-- General tab (เฉพาะ Super Admin) -->
+    <div class="tab-panel active super-admin-only" id="tab-general">
+      <div class="card">
+        <div class="section-title"><i class="fas fa-tag ui-icon" style="font-size:17px" aria-hidden="true"></i> ชื่อเว็บไซต์</div>
+        <div id="generalError" class="error-box" hidden></div>
+        <form id="generalForm">
+          <div class="field">
+            <label for="setSiteName">ชื่อเว็บไซต์</label>
+            <input id="setSiteName" required />
+          </div>
+          <button class="btn btn-primary" type="submit">บันทึก</button>
+        </form>
+        <!-- 1.52.121026: โลโก้แบบยาว — แสดงแทน "โลโก้ + ชื่อเว็บ" เฉพาะแถบด้านบนสุดของทุกหน้า (หน้าเข้าสู่ระบบ/ไอคอนแท็บยังใช้โลโก้และไอคอนเดิม)
+             1.92.4.271026: เปลี่ยนชื่อเรียกเป็น "Banner เว็บไซต์" -->
+        <div class="wide-logo-block">
+          <div class="mu-section-title">Banner เว็บไซต์</div>
+          <!-- 1.92.4.271026: รวมคำแนะนำ Banner ไว้ที่การ์ดนี้ที่เดียว (เดิมมีย่อหน้า hint แยกใต้ปุ่มอีกจุด) -->
+          <div class="banner-size-card">
+            <div class="bsc-box"><span>960 × 160 px</span></div>
+            <ul class="bsc-list">
+              <li><b>ขนาด 960 × 160 px (6:1)</b> แสดงในแถบด้านบนสูง 44 px</li>
+              <li>ใช้ PNG พื้นหลังโปร่งใส ตัวหนังสือใหญ่ อ่านง่าย</li>
+              <li>รูปไม่ใช่ 6:1 อัปได้ ระบบเปิดหน้าจัดรูปให้</li>
+            </ul>
+          </div>
+          <div id="logoWideError" class="error-box" hidden></div>
+          <div class="wide-logo-preview" id="logoWidePreviewBar" aria-label="ตัวอย่างแถบด้านบน">
+            <span class="wlp-menu"><i class="fa-solid fa-bars"></i></span>
+            <div class="wlp-logo" id="logoWidePreview">—</div>
+            <span class="wlp-name js-site-name-preview" id="logoWidePreviewName">BNKAcademicHub</span>
+            <span class="wlp-space"></span>
+            <span class="wlp-user"><i class="fa-solid fa-circle-user"></i></span>
+          </div>
+          <div class="asset-picker">
+            <input type="file" id="logoWideFile" aria-label="เลือกไฟล์โลโก้แบบยาว" accept="image/png,image/webp,image/svg+xml,image/jpeg" hidden />
+            <div class="asset-picker-btns">
+              <button type="button" class="btn btn-secondary" id="logoWidePickBtn"><i class="fas fa-image ui-icon" aria-hidden="true"></i> เลือกรูป Banner</button>
+              <button type="button" class="btn btn-primary" id="logoWideUploadBtn" disabled><i class="fas fa-cloud-arrow-up ui-icon" aria-hidden="true"></i> อัปโหลด</button>
+              <button type="button" class="btn btn-ghost" id="logoWideRemoveBtn" hidden><i class="fas fa-trash ui-icon" aria-hidden="true"></i> เอาออก</button>
+            </div>
+            <div class="asset-picker-name hint" id="logoWideFileName">ยังไม่ได้เลือกไฟล์</div>
+          </div>
+          <label class="toggle-row switch-row" style="margin-top:12px;">
+            <input type="checkbox" class="switch" role="switch" id="setTopbarShowName" />
+            <span>แสดงชื่อเว็บไซต์ในแถบด้านบนสุด</span>
+            <span class="switch-state" aria-hidden="true"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 1.92.4.271026: รูปหน้าเข้าสู่ระบบ — แสดงแทน "โลโก้ + ชื่อเว็บ + คำบรรยาย" (หัวการ์ดสีม่วง) ในหน้าเข้าสู่ระบบ
+           กรอบ 3:1 ผลลัพธ์ 1080×360 (การ์ดล็อกอินกว้าง 360 px -> คมชัดบนจอความละเอียดสูง 3 เท่า) -->
+      <div class="card" id="loginHeroCard">
+        <div class="section-title"><i class="fas fa-right-to-bracket ui-icon" style="font-size:17px" aria-hidden="true"></i> รูปหน้าเข้าสู่ระบบ</div>
+        <div class="banner-size-card">
+          <div class="bsc-box bsc-box-3"><span>1080 × 360 px</span></div>
+          <ul class="bsc-list">
+            <li><b>ขนาด 1080 × 360 px (3:1)</b> แสดงเต็มหัวการ์ดเข้าสู่ระบบ</li>
+            <li>ใส่ตรา ชื่อเว็บ และคำบรรยายไว้ในรูปได้เลย (แทนของเดิมทั้งหมด)</li>
+            <li>รูปไม่ใช่ 3:1 อัปได้ ระบบเปิดหน้าจัดรูปให้</li>
+          </ul>
+        </div>
+        <div id="loginHeroError" class="error-box" hidden></div>
+        <div class="login-hero-preview" aria-label="ตัวอย่างหน้าเข้าสู่ระบบ">
+          <div class="lhp-hero" id="loginHeroPreview"><span class="lhp-default"><i class="fa-solid fa-circle"></i><b id="loginHeroPreviewName">BNKAcademicHub</b><small>ระบบรวบรวมและส่งผลงานครู</small></span></div>
+          <div class="lhp-body"><span></span><span></span><span class="btnl"></span></div>
+        </div>
+        <div class="asset-picker">
+          <input type="file" id="loginHeroFile" aria-label="เลือกรูปหัวการ์ดหน้าเข้าสู่ระบบ" accept="image/png,image/webp,image/jpeg" hidden />
+          <div class="asset-picker-btns">
+            <button type="button" class="btn btn-secondary" id="loginHeroPickBtn"><i class="fas fa-image ui-icon" aria-hidden="true"></i> เลือกรูปหน้าเข้าสู่ระบบ</button>
+            <button type="button" class="btn btn-primary" id="loginHeroUploadBtn" disabled><i class="fas fa-cloud-arrow-up ui-icon" aria-hidden="true"></i> อัปโหลด</button>
+            <button type="button" class="btn btn-ghost" id="loginHeroRemoveBtn" hidden><i class="fas fa-trash ui-icon" aria-hidden="true"></i> เอาออก</button>
+          </div>
+          <div class="asset-picker-name hint" id="loginHeroFileName">ยังไม่ได้เลือกไฟล์</div>
+        </div>
+      </div>
+
+      <!-- 1.56: ธีมสีของเว็บไซต์ — สีเดียวทั้งระบบ หรือแยกสีตามกลุ่มบริหารงาน (+ สีหน้าเข้าสู่ระบบแยก) -->
+      <div class="card" id="themeCard">
+        <div class="section-title"><i class="fas fa-palette ui-icon" style="font-size:17px" aria-hidden="true"></i> ธีมสีของเว็บไซต์</div>
+        <p class="hint" style="margin-top:-8px; margin-bottom:12px;">สีของปุ่ม ตัวหนังสือหลัก ป้าย และหัวการ์ดเข้าสู่ระบบ (โหมดกลางคืนปรับความสว่างให้อัตโนมัติ)</p>
+        <div id="themeError" class="error-box" hidden></div>
+        <div class="theme-mode" role="radiogroup" aria-label="รูปแบบธีมสี">
+          <label><input type="radio" name="themeMode" value="system" id="themeModeSystem" /><span><b>สีเดียวทั้งระบบ</b><small>ปุ่มและตัวหนังสือของทุกบัญชีและหน้าเข้าสู่ระบบใช้สีเดียวกัน (ป้ายกลุ่มยังแสดงสีของกลุ่ม)</small></span></label>
+          <label><input type="radio" name="themeMode" value="department" id="themeModeDept" /><span><b>ตามกลุ่มบริหารงาน</b><small>สมาชิกแต่ละกลุ่มเห็นปุ่มและตัวหนังสือเป็นสีของกลุ่มตัวเอง (สีเดียวกับป้ายกลุ่ม) · หน้าเข้าสู่ระบบตั้งสีแยก</small></span></label>
+        </div>
+        <div id="themeRows"></div>
+        <div style="margin-top:12px;"><button type="button" class="btn btn-primary" id="themeSaveBtn"><i class="fas fa-floppy-disk ui-icon" aria-hidden="true"></i> บันทึกธีมสี</button></div>
+      </div>
+
+      <!-- 1.59: ลำดับเมนูข้าง — ลาก/กดลูกศรเพื่อย้าย · ป้ายบอกบัญชีที่มองเห็น · ตัวอย่างเมนูของแต่ละบัญชี -->
+      <div class="card" id="navOrderCard" hidden><!-- 2.13.0: เมนูข้างจัดกลุ่มตามการ์ด "เมนูทั้งหมด" (ด้านล่าง) แทน -->
+        <div class="section-title"><i class="fas fa-bars-staggered ui-icon" style="font-size:17px" aria-hidden="true"></i> ลำดับเมนูข้าง</div>
+        <p class="hint" style="margin-top:-8px; margin-bottom:12px;">ลากที่ <i class="fas fa-grip-vertical" aria-hidden="true"></i> หรือกดลูกศรเพื่อย้าย · ป้ายสีบอกว่าบัญชีแบบไหนมองเห็นเมนูนั้น (เมนูที่บัญชีมองไม่เห็นจะไม่แสดงในเมนูของบัญชีนั้น)</p>
+        <div class="nav-order">
+          <div class="nav-order-list" id="navOrderList"></div>
+          <div class="nav-order-preview">
+            <div class="nav-prev-tabs" id="navPrevTabs" role="tablist">
+              <button type="button" data-who="teacher" class="on">ครู</button><button type="button" data-who="staff">เจ้าหน้าที่</button><button type="button" data-who="exec">ผู้บริหาร</button><button type="button" data-who="super">ผู้ดูแลระบบ</button>
+            </div>
+            <div class="nav-prev-box" id="navPrevBox"></div>
+            <div class="hint" style="margin-top:6px;">ตัวอย่างเมนูของบัญชีที่เลือก ตามลำดับที่จัดไว้</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" id="navOrderSave" disabled><i class="fas fa-floppy-disk ui-icon" aria-hidden="true"></i> บันทึกลำดับเมนู</button>
+          <button type="button" class="btn btn-ghost" id="navOrderReset"><i class="fas fa-rotate-left ui-icon" aria-hidden="true"></i> คืนค่าเริ่มต้น</button>
+        </div>
+      </div>
+
+      <!-- 2.12.2: เมนูทั้งหมดในหน้าแรก (การ์ดแท็บกลุ่ม ใต้เว็บไซต์โรงเรียน) -->
+      <div class="card" id="hmCard">
+        <div class="section-title"><i class="fa-solid fa-grip ui-icon" style="font-size:17px" aria-hidden="true"></i> เมนูทั้งหมดในหน้าแรก</div>
+        <p class="hint" style="margin-top:-8px; margin-bottom:12px;"><b>ใช้กับเมนูด้านซ้ายด้วย</b> (หัวข้อกลุ่ม + ลำดับในกลุ่ม · ครูแต่ละคนปักหมุดรายการโปรดเองได้) · การ์ดใต้ "เว็บไซต์โรงเรียน" ในหน้าแรก — แบ่งเมนูเป็นกลุ่ม (แท็บ) · ครูเห็นเฉพาะเมนูที่ตัวเองมีสิทธิ์ (เหมือนเมนูข้าง) · ลิงก์ภายนอกตั้งชื่อและสีได้เหมือนปุ่มเว็บไซต์โรงเรียน</p>
+        <label class="hm-on"><input type="checkbox" class="switch" role="switch" id="hmOn" /> <b>แสดงการ์ดเมนูทั้งหมดในหน้าแรก</b></label>
+        <div id="hmGroups"></div>
+        <div class="hm-unused" id="hmUnused"></div>
+        <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary" id="hmAddGroup"><i class="fas fa-plus ui-icon" aria-hidden="true"></i> เพิ่มกลุ่ม</button>
+          <span style="flex:1"></span>
+          <button type="button" class="btn btn-ghost" id="hmReset"><i class="fas fa-rotate-left ui-icon" aria-hidden="true"></i> คืนค่าเริ่มต้น</button>
+          <button type="button" class="btn btn-primary" id="hmSave" disabled><i class="fas fa-floppy-disk ui-icon" aria-hidden="true"></i> บันทึกเมนู</button>
+        </div>
+        <div class="hm-prev"><div class="hint" style="margin:14px 0 6px;"><i class="fas fa-eye" aria-hidden="true"></i> ตัวอย่าง (แสดงทุกเมนู — ครูแต่ละคนเห็นเฉพาะที่มีสิทธิ์)</div><div class="card" style="margin:0"><div class="hm-body" id="hmPrev"></div></div></div>
+      </div>
+
+      <!-- 1.60: รูปแบบเลขที่เกียรติบัตรภายใน (คลังเกียรติบัตร) — รันเลขใหม่ทุกปีการศึกษา · ตั้งเลขถัดไปได้ (ต่อจากเกียรติบัตรกระดาษที่เคยออก) -->
+      <div class="card" id="certNoCard">
+        <div class="section-title"><i class="fas fa-hashtag ui-icon" style="font-size:17px" aria-hidden="true"></i> รูปแบบเลขที่เกียรติบัตรภายใน</div>
+        <p class="hint" style="margin-top:-8px; margin-bottom:12px;">ระบบรันเลขให้อัตโนมัติเมื่อเพิ่มเกียรติบัตรภายใน เริ่มนับใหม่ทุก<span id="certNoModeTxt">ปีการศึกษา</span> · กดปุ่มด้านล่างช่องรูปแบบเพื่อแทรกค่า</p>
+        <!-- 1.67: รันเลขตามปีการศึกษา หรือตามปีพุทธศักราช (ปีของวันที่ในเกียรติบัตร — เริ่มนับใหม่ทุก 1 ม.ค.) -->
+        <div class="field"><label>เริ่มนับเลขใหม่ทุก</label>
+          <div class="certno-mode" id="certNoMode" role="radiogroup" aria-label="เริ่มนับเลขใหม่ทุก">
+            <button type="button" role="radio" data-ynm="academic"><i class="fas fa-graduation-cap" aria-hidden="true"></i> ปีการศึกษา</button>
+            <button type="button" role="radio" data-ynm="be"><i class="fas fa-calendar" aria-hidden="true"></i> ปีพุทธศักราช</button>
+          </div>
+        </div>
+        <div class="field"><label for="certNoFormat">รูปแบบ</label><input id="certNoFormat" maxlength="60" placeholder="บนค. {ปีการศึกษา}/{เลขที่}" /></div>
+        <div class="certno-toks" id="certNoToks">
+          <button type="button" data-tok="{ปีการศึกษา}"><i class="fas fa-plus"></i> {ปีการศึกษา}</button><button type="button" data-tok="{ปี พ.ศ.}"><i class="fas fa-plus"></i> {ปี พ.ศ.}</button><button type="button" data-tok="{เลขที่}"><i class="fas fa-plus"></i> {เลขที่}</button><button type="button" data-tok="{ภาคเรียน}"><i class="fas fa-plus"></i> {ภาคเรียน}</button>
+        </div>
+        <div class="field-row" style="margin-top:10px;">
+          <div class="field"><label for="certNoDigits">จำนวนหลักของเลขที่</label><select id="certNoDigits"><option value="1">ไม่เติมศูนย์ (1)</option><option value="2">2 หลัก (01)</option><option value="3">3 หลัก (001)</option><option value="4">4 หลัก (0001)</option><option value="5">5 หลัก (00001)</option><option value="6">6 หลัก (000001)</option></select></div>
+          <div class="field"><label for="certNoYear" id="certNoYearLb">ปีการศึกษา</label><input id="certNoYear" maxlength="4" inputmode="numeric" /></div>
+          <div class="field"><label for="certNoNext">เลขถัดไปของปีนี้</label><input id="certNoNext" type="number" min="1" step="1" /></div>
+        </div>
+        <p class="hint" id="certNoInfo" style="margin-top:-4px;"></p>
+        <div class="certno-prev"><span class="hint">ตัวอย่างเลขถัดไป</span><b id="certNoPreview"></b></div>
+        <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn btn-primary" id="certNoSave"><i class="fas fa-floppy-disk ui-icon" aria-hidden="true"></i> บันทึกรูปแบบเลขที่</button>
+          <span class="hint">เปลี่ยนรูปแบบแล้วมีผลกับเลขที่ออกใหม่เท่านั้น เลขที่ออกไปแล้วคงเดิม</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><i class="fas fa-sun ui-icon" style="font-size:17px" aria-hidden="true"></i> ภาคฤดูร้อน</div>
+        <p class="hint" style="margin-top:-8px; margin-bottom:14px;">ปิดตัวเลือกนี้ได้หากโรงเรียนไม่มีภาคฤดูร้อน — เมื่อปิดแล้ว จะซ่อนตัวเลือก "ภาคฤดูร้อน" ออกจากช่องเลือกภาคเรียนทั้งหมดในระบบ (ข้อมูลเก่าที่เคยบันทึกไว้เป็นภาคฤดูร้อนจะยังแสดงผลตามปกติ)</p>
+        <!-- 1.49.121026: สวิตช์เลื่อนแทนเช็คบ็อกซ์ (ยังถามยืนยันก่อนบันทึกเหมือนเดิม) -->
+        <label class="toggle-row switch-row">
+          <input type="checkbox" class="switch" role="switch" id="setSummerEnabled" />
+          <span>เปิดใช้งานภาคฤดูร้อนในระบบ</span>
+          <span class="switch-state" aria-hidden="true"></span>
+        </label>
+      </div>
+
+      <!-- เปิด/ปิด "จัดทำบันทึกข้อความ" (ตั้งแต่ 1.48.121026) — Super Admin เท่านั้น -->
+      <div class="card" id="memoToggleCard">
+        <div class="section-title"><i class="fas fa-file-lines ui-icon" style="font-size:17px" aria-hidden="true"></i> บันทึกข้อความ</div>
+        <p class="hint" style="margin-top:-8px; margin-bottom:12px;">2.33.0: ย้ายการเปิดใช้งานไปที่หน้า "บันทึกข้อความ" › แท็บตั้งค่า — เลือกได้ 3 แบบ: ปิด / เฉพาะผู้ที่เลือก (แอดมินระบบ · เจ้าหน้าที่รายกลุ่ม · ผู้บริหาร · รายบุคคล) / ครูทุกคน · แม่แบบสร้างได้ที่แท็บ "แม่แบบ" ในหน้าเดียวกัน</p>
+        <a class="btn btn-secondary" href="memo.html#set"><i class="fas fa-sliders" aria-hidden="true"></i> ไปที่ตั้งค่าบันทึกข้อความ</a>
+        <input type="checkbox" id="setMemoEnabled" hidden aria-label="เปิดใช้บันทึกข้อความ" />
+      </div>
+
+      <!-- 1.91: เชื่อมเว็บเช็คชื่อ BNKSA ขั้น 4 — เตือนในกระดิ่ง (Super Admin) -->
+      <div class="card" id="attRemindCard">
+        <div class="section-title"><i class="fas fa-clipboard-check ui-icon" style="font-size:17px" aria-hidden="true"></i> เตือนเช็คชื่อ (เว็บเช็คชื่อ BNKSA)</div>
+        <p class="hint" style="margin-top:-8px; margin-bottom:14px;">กระดิ่งของครูที่ผูกรายชื่อกับเว็บเช็คชื่อแล้วจะเตือนคาบที่สอนแต่ยังไม่เช็คชื่อ และวันที่ยังไม่บันทึกโฮมรูม (ครูที่ปรึกษา) ย้อนหลัง 7 วัน — วันนี้นับเฉพาะคาบที่หมดเวลาแล้ว ข้ามวันหยุด และข้ามวันที่ทั้งโรงเรียนไม่มีการเช็คชื่อ · เช็คแล้วรายการหายเองภายในประมาณ 10 นาที · ต้องเพิ่ม Service binding ชื่อ ATT ที่ Worker ก่อน (ตั้งไว้ตั้งแต่ 1.90)</p>
+        <label class="toggle-row switch-row">
+          <input type="checkbox" class="switch" role="switch" id="setAttRemind" />
+          <span>เปิดการเตือนเช็คชื่อ/บันทึกโฮมรูมในกระดิ่ง</span>
+          <span class="switch-state" aria-hidden="true"></span>
+        </label>
+        <div class="field" style="margin:14px 0 0; max-width:520px;">
+          <label for="setAttendanceUrl">ลิงก์เว็บเช็คชื่อ (กดรายการเตือนแล้วเปิดหน้านี้)</label>
+          <input type="url" id="setAttendanceUrl" placeholder="https://..." maxlength="300" />
+          <div class="hint" style="margin-top:6px;">ว่างไว้ได้ — รายการเตือนจะแสดงอย่างเดียว กดแล้วไม่ไปไหน</div>
+        </div>
+        <div style="margin-top:12px;"><button type="button" class="btn btn-primary" id="attUrlSave"><i class="fas fa-floppy-disk ui-icon" aria-hidden="true"></i> บันทึกลิงก์</button></div>
+      </div>
+
+      <!-- 1.82: วิธีอัปรูปในคลังรูปภาพ (Super Admin) -->
+      <div class="card" id="galleryUploadCard">
+        <div class="section-title"><i class="fas fa-cloud-arrow-up ui-icon" style="font-size:17px" aria-hidden="true"></i> วิธีอัปรูปในคลังรูปภาพ</div>
+        <p class="hint" style="margin-top:-8px; margin-bottom:14px;">อัลบั้มแบบ "ให้ระบบสร้างโฟลเดอร์" — ไฟล์ต้นฉบับเต็มขนาดเก็บใน Google Drive ของบัญชีที่ติดตั้ง relay · หน้าภาพรวมระบบบอกจำนวนไฟล์ที่ส่งตรง/ผ่าน relay 7 วันล่าสุด</p>
+        <div class="field" style="margin:0; max-width:520px;">
+          <select id="setGalleryUploadMode" aria-label="วิธีอัปรูป">
+            <option value="auto">อัตโนมัติ — ส่งตรงเข้า Google Drive ถ้าไม่ได้ค่อยส่งผ่าน relay (แนะนำ)</option>
+            <option value="direct">ส่งตรงเท่านั้น — ไม่ใช้วิธีสำรอง (ใช้ทดสอบ: ส่งตรงไม่ได้จะขึ้นข้อผิดพลาด)</option>
+          </select>
+          <div class="hint" style="margin-top:6px;">ส่งตรง = เร็ว ไฟล์ใหญ่ได้ ส่งต่อจากจุดเดิมเมื่อเน็ตสะดุด · ผ่าน relay = ช้ากว่า ไฟล์ละไม่เกิน 25 MB</div>
+        </div>
+        <!-- 2.02.4: วิดีโอในอัลบั้ม -->
+        <div class="sup-onrow" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+          <div><b><i class="fa-solid fa-film ui-icon" aria-hidden="true"></i> อนุญาตให้อัปวิดีโอเข้าอัลบั้ม</b><p class="hint" style="margin:2px 0 0">ครูอัปวิดีโอได้พร้อมรูป (ไฟล์ละไม่เกิน 5 GB · ส่งตรงเข้า Google Drive เท่านั้น) · วิดีโอกินพื้นที่ Drive ของบัญชีโรงเรียนเร็วกว่ารูปมาก</p></div>
+          <label class="sup-switch"><input type="checkbox" id="setGalleryVideo" /><i></i><span id="setGalleryVideoLbl">เปิดใช้งาน</span></label>
+        </div>
+      </div>
+
+      <!-- 1.87.2: ข้อความแชร์อัลบั้ม (Super Admin) -->
+      <div class="card" id="albumShareCard">
+        <div class="section-title"><i class="fas fa-share-nodes ui-icon" style="font-size:17px" aria-hidden="true"></i> ข้อความแชร์อัลบั้ม</div>
+        <p class="hint" style="margin-top:-8px; margin-bottom:10px;">ข้อความที่ได้เมื่อกด "คัดลอกข้อความ" / "ส่งต่อ" ของอัลบั้ม (ทั้งในระบบและหน้าคลังรูปภาพสาธารณะ) · กดช่องด้านล่างเพื่อแทรก — ระบบเติมค่าตามอัลบั้มให้เอง บรรทัดที่อัลบั้มไม่มีค่านั้น (เช่น ไม่ได้ระบุกลุ่มสาระ) จะถูกตัดออก · ต้องมี {ลิงก์}</p>
+        <div class="ast-chips" id="astChips"></div>
+        <div class="ast-grid">
+          <div class="field" style="margin:0;"><label for="setAlbumShare">แม่แบบ</label><textarea id="setAlbumShare" rows="7" maxlength="1000"></textarea></div>
+          <div class="field" style="margin:0;"><label>ตัวอย่าง</label><pre class="ast-preview" id="astPreview"></pre></div>
+        </div>
+        <div class="ast-acts"><button type="button" class="btn btn-ghost btn-sm" id="astReset"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> ค่าเริ่มต้น</button><button type="button" class="btn btn-primary btn-sm" id="astSave"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> บันทึก</button></div>
+      </div>
+
+      <!-- 1.86: วิธีส่งไฟล์งาน/คำสั่ง/เกียรติบัตร (Super Admin) -->
+      <div class="card" id="fileUploadCard">
+        <div class="section-title"><i class="fas fa-bolt ui-icon" style="font-size:17px" aria-hidden="true"></i> วิธีส่งไฟล์ (ส่งงาน / คำสั่ง / เกียรติบัตร)</div>
+        <p class="hint" style="margin-top:-8px; margin-bottom:14px;">ส่งตรงเข้า Google Drive ของบัญชีที่ติดตั้ง relay — relay แค่ออกช่องอัปโหลดและยืนยันไฟล์ ไม่ต้องรับตัวไฟล์ · หน้าภาพรวมระบบบอกจำนวนครั้งที่ต้องใช้วิธีสำรอง 7 วันล่าสุด · รูปโปรไฟล์/โลโก้/ไฟล์แนบแจ้งปัญหายังส่งผ่าน relay ตามเดิม</p>
+        <div class="field" style="margin:0; max-width:520px;">
+          <select id="setFileUploadMode" aria-label="วิธีส่งไฟล์">
+            <option value="auto">อัตโนมัติ — ส่งตรง ไม่ได้ค่อยผ่าน relay (แนะนำ)</option>
+            <option value="direct">ส่งตรงเท่านั้น — ไม่ใช้วิธีสำรอง</option>
+            <option value="relay">ผ่าน relay เท่านั้น — แบบเดิม (เครือข่ายส่งตรงไม่ได้)</option>
+          </select>
+          <div class="hint" style="margin-top:6px;">ส่งตรง = เร็ว ไฟล์ใหญ่ได้ (ตามขนาดสูงสุดด้านล่าง) ส่งต่อจากจุดเดิมเมื่อเน็ตสะดุด รับคนส่งพร้อมกันได้มาก · ผ่าน relay = ช้ากว่า ไฟล์ละไม่เกิน 25 MB</div>
+        </div>
+        <!-- 1.86.1: เพดานขนาดไฟล์ต่อไฟล์ -->
+        <div class="field" style="margin:14px 0 0; max-width:520px;">
+          <label for="setFileMaxMB">ขนาดไฟล์สูงสุดต่อไฟล์</label>
+          <select id="setFileMaxMB">
+            <option value="10">10 MB</option>
+            <option value="25">25 MB (แนะนำ)</option>
+            <option value="50">50 MB (เฉพาะส่งตรง)</option>
+            <option value="100">100 MB (เฉพาะส่งตรง)</option>
+          </select>
+          <div class="hint" style="margin-top:6px;">ใช้กับส่งงาน คำสั่ง และเกียรติบัตร · ไฟล์ที่ใหญ่เกินจะเลือกไม่ได้ตั้งแต่แรก · ส่งผ่าน relay ได้ไม่เกิน 25 MB เสมอ · ไม่เกี่ยวกับคลังรูปภาพ</div>
+        </div>
+      </div>
+
+      <!-- ระยะเวลาเก็บคำสั่งในคลังคำสั่ง (ตั้งแต่ 1.43.111026) — Super Admin เท่านั้น (ทั้งแท็บ "ทั่วไป" เป็น super-admin-only) -->
+      <div class="card" id="orderRetentionCard">
+        <div class="section-title"><i class="fas fa-box-archive ui-icon" style="font-size:17px" aria-hidden="true"></i> ระยะเวลาเก็บคำสั่ง (คลังคำสั่ง)</div>
+        <p class="hint" style="margin-top:-8px; margin-bottom:14px;">นับจากวันที่อัปโหลดคำสั่ง เมื่อครบกำหนด ระบบจะย้ายไฟล์ลงถังขยะของ Google Drive (กู้คืนได้ราว 30 วัน) และลบรายการออกจากคลังคำสั่งทันที — ระบบตรวจทุกครั้งที่มีคนเปิดหน้าคลังคำสั่ง</p>
+        <div id="orderRetentionError" class="error-box" hidden></div>
+        <form id="orderRetentionForm" style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;">
+          <div class="field" style="margin:0; min-width:220px;">
+            <label for="setOrderRetention">เก็บคำสั่งไว้</label>
+            <select id="setOrderRetention">
+              <option value="0">ตลอดไป (ไม่ลบอัตโนมัติ)</option>
+              <option value="1">1 ปีหลังอัปโหลด</option><option value="2">2 ปีหลังอัปโหลด</option><option value="3">3 ปีหลังอัปโหลด</option>
+              <option value="4">4 ปีหลังอัปโหลด</option><option value="5">5 ปีหลังอัปโหลด</option><option value="6">6 ปีหลังอัปโหลด</option>
+              <option value="7">7 ปีหลังอัปโหลด</option><option value="8">8 ปีหลังอัปโหลด</option><option value="9">9 ปีหลังอัปโหลด</option>
+              <option value="10">10 ปีหลังอัปโหลด</option><option value="15">15 ปีหลังอัปโหลด</option><option value="20">20 ปีหลังอัปโหลด</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" type="submit">บันทึก</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><i class="fas fa-image ui-icon" style="font-size:17px" aria-hidden="true"></i> ไอคอนเว็บ (Favicon)</div>
+        <div id="iconError" class="error-box" hidden></div>
+        <div class="file-input-row">
+          <div class="asset-preview" id="iconPreview">—</div>
+          <!-- 1.45.111026: ปุ่มเลือกไฟล์/อัปโหลดแบบเดียวกับปุ่มอื่นของเว็บ (ซ่อน input file ดั้งเดิมของเบราว์เซอร์) — เลือกแล้วเห็นตัวอย่างทันที -->
+          <div class="asset-picker">
+            <input type="file" id="iconFile" aria-label="เลือกไฟล์ไอคอนเว็บ" accept="image/*" hidden />
+            <div class="asset-picker-btns">
+              <button type="button" class="btn btn-secondary" id="iconPickBtn"><i class="fas fa-image ui-icon" aria-hidden="true"></i> เลือกรูปไอคอน</button>
+              <button type="button" class="btn btn-primary" id="iconUploadBtn" disabled><i class="fas fa-cloud-arrow-up ui-icon" aria-hidden="true"></i> อัปโหลด</button>
+            </div>
+            <div class="asset-picker-name hint" id="iconFileName">ยังไม่ได้เลือกไฟล์</div>
+          </div>
+        </div>
+        <div class="hint">แนะนำไฟล์สี่เหลี่ยมจัตุรัส — เลือกไฟล์ใหญ่แค่ไหนก็ได้ ระบบจะปรับขนาดให้เล็กลงอัตโนมัติก่อนอัปโหลด</div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><i class="fas fa-palette ui-icon" style="font-size:17px" aria-hidden="true"></i> โลโก้เว็บ</div>
+        <div id="logoError" class="error-box" hidden></div>
+        <div class="file-input-row">
+          <div class="asset-preview" id="logoPreview">—</div>
+          <!-- 1.45.111026: ปุ่มเลือกไฟล์/อัปโหลดแบบเดียวกับปุ่มอื่นของเว็บ (ซ่อน input file ดั้งเดิมของเบราว์เซอร์) — เลือกแล้วเห็นตัวอย่างทันที -->
+          <div class="asset-picker">
+            <input type="file" id="logoFile" aria-label="เลือกไฟล์โลโก้" accept="image/*" hidden />
+            <div class="asset-picker-btns">
+              <button type="button" class="btn btn-secondary" id="logoPickBtn"><i class="fas fa-image ui-icon" aria-hidden="true"></i> เลือกรูปโลโก้</button>
+              <button type="button" class="btn btn-primary" id="logoUploadBtn" disabled><i class="fas fa-cloud-arrow-up ui-icon" aria-hidden="true"></i> อัปโหลด</button>
+            </div>
+            <div class="asset-picker-name hint" id="logoFileName">ยังไม่ได้เลือกไฟล์</div>
+          </div>
+        </div>
+        <div class="hint">แสดงแทนไอคอนจุดกลมด้านซ้ายบนของทุกหน้า แนะนำพื้นหลังโปร่งใส — ระบบจะปรับขนาดไฟล์ให้อัตโนมัติก่อนอัปโหลด</div>
+      </div>
+
+      <div class="card" id="curTermCard">
+        <div class="section-title"><i class="fas fa-calendar-day ui-icon" style="font-size:17px" aria-hidden="true"></i> ภาคเรียน/ปีการศึกษาปัจจุบัน</div>
+        <p class="hint" style="margin-top:-8px; margin-bottom:14px;">ค่านี้ใช้เป็น "ภาคเรียน/ปีการศึกษาปัจจุบัน" เริ่มต้นทั่วทั้งระบบ (ปฏิทิน เช็คลิสต์การส่งงาน ตัวกรองต่างๆ ในหน้าฮับครู และหน้าแสดงผลงานสาธารณะ) — เลือกได้ 2 วิธี</p>
+        <div id="curTermError" class="error-box" hidden></div>
+        <form id="curTermForm">
+          <div class="term-mode-options" role="radiogroup" aria-label="วิธีกำหนดภาคเรียน/ปีการศึกษาปัจจุบัน">
+            <label class="term-mode-opt">
+              <input type="radio" name="termMode" id="termModeAuto" value="auto" />
+              <span><b>เปลี่ยนอัตโนมัติตามวันที่</b><span class="hint" style="display:block; margin:2px 0 0;">กำหนดวันเริ่มภาคเรียนไว้ครั้งเดียว (วัน/เดือน ซ้ำทุกปี) ระบบจะเปลี่ยนภาคเรียนและปีการศึกษาให้เอง ไม่ต้องกลับมาแก้ทุกภาคเรียน</span></span>
+            </label>
+            <label class="term-mode-opt">
+              <input type="radio" name="termMode" id="termModeManual" value="manual" />
+              <span><b>กำหนดเอง</b><span class="hint" style="display:block; margin:2px 0 0;">กรอกปีการศึกษาและภาคเรียนเอง ค่านี้จะคงอยู่จนกว่าจะมีการแก้ไขอีกครั้ง</span></span>
+            </label>
+          </div>
+
+          <div id="termAutoPanel" class="term-panel">
+            <div class="field-row">
+              <div class="field">
+                <label for="t1Day">เริ่มภาคเรียนที่ 1 ทุกปี ตั้งแต่วันที่</label>
+                <div class="term-md-row"><select id="t1Day" aria-label="วันที่เริ่มภาคเรียนที่ 1"></select><select id="t1Month" aria-label="เดือนที่เริ่มภาคเรียนที่ 1"></select></div>
+              </div>
+              <div class="field">
+                <label for="t2Day">เริ่มภาคเรียนที่ 2 ทุกปี ตั้งแต่วันที่</label>
+                <div class="term-md-row"><select id="t2Day" aria-label="วันที่เริ่มภาคเรียนที่ 2"></select><select id="t2Month" aria-label="เดือนที่เริ่มภาคเรียนที่ 2"></select></div>
+              </div>
+              <div class="field" id="termSummerField" hidden>
+                <label for="tsDay">เริ่มภาคฤดูร้อน ทุกปี ตั้งแต่วันที่</label>
+                <div class="term-md-row"><select id="tsDay" aria-label="วันที่เริ่มภาคฤดูร้อน"></select><select id="tsMonth" aria-label="เดือนที่เริ่มภาคฤดูร้อน"></select></div>
+              </div>
+            </div>
+            <div class="hint" id="termAutoPreview" aria-live="polite"></div>
+            <div class="hint" style="margin-top:4px;">ช่วงหลังวันเริ่มภาคเรียนที่ 2 จนสิ้นปีปฏิทิน และช่วงต้นปีปฏิทินจนถึงวันเริ่มภาคเรียนที่ 1 ปีถัดไป นับเป็น "ภาคเรียนที่ 2" ของปีการศึกษาเดิม (ปีการศึกษาใหม่เริ่มนับตั้งแต่วันเริ่มภาคเรียนที่ 1) — วันที่ตามเวลาของเครื่องผู้ใช้</div>
+          </div>
+
+          <div id="termManualPanel" class="term-panel">
+            <div class="field-row">
+              <div class="field">
+                <label for="setCurYear">ปีการศึกษา (พ.ศ.)</label>
+                <input id="setCurYear" placeholder="เช่น 2569" inputmode="numeric" maxlength="4" />
+              </div>
+              <div class="field">
+                <label for="setCurSemester">ภาคเรียน</label>
+                <select id="setCurSemester">
+                  <option value="1">ภาคเรียนที่ 1</option>
+                  <option value="2">ภาคเรียนที่ 2</option>
+                  <option value="summer" id="setCurSemesterSummer">ภาคฤดูร้อน</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
+            <button class="btn btn-primary" type="submit">บันทึก</button>
+          </div>
+        </form>
+      </div>
+      <!-- 2.12.4: ระยะเวลาการเช็คชื่อ (ช่วงที่นักเรียนมาเรียน) — ใช้เป็นหลักทุกเว็บ -->
+      <div class="card super-admin-only" id="attWinCard">
+        <div class="section-title"><i class="fas fa-calendar-check ui-icon" style="font-size:17px" aria-hidden="true"></i> ระยะเวลาการเช็คชื่อ</div>
+        <p class="hint" style="margin-top:-8px; margin-bottom:12px;">ช่วงที่<b>นักเรียนมาเรียน</b> (อยู่ภายในช่วงเปิดเทอมด้านบน — ครูเปิดก่อน/ปิดหลังได้) · ใช้เป็นหลักทุกเว็บ: <b>เว็บเช็คชื่อห้ามเช็คนอกช่วง</b> · สรุป/รายงานการเช็คชื่อ (ไม่เช็ค · เช็คย้อนหลัง) และเตือนในกระดิ่งไม่นับวันนอกช่วง · วิชาที่สอนเช็คย้อนหลังได้เฉพาะในช่วง · ยังไม่ตั้ง = ใช้วันเริ่มภาคเรียน</p>
+        <div class="aw-yr"><button type="button" class="btn btn-ghost btn-sm" data-aw-yr="-1" aria-label="ปีก่อน"><i class="fas fa-chevron-left"></i></button><b id="awYear">ปีการศึกษา –</b><button type="button" class="btn btn-ghost btn-sm" data-aw-yr="1" aria-label="ปีถัดไป"><i class="fas fa-chevron-right"></i></button></div>
+        <div id="awTerms" class="aw-terms"><p class="hint">กำลังโหลด...</p></div>
+      </div>
+      <!-- 2.02.4: ย้ายสวิตช์ระบบนิเทศการสอนมาจากแท็บนิเทศการสอนเดิม -->
+      <div class="card">
+        <div class="sup-onrow">
+          <div><div class="section-title" style="margin:0"><span><i class="fa-solid fa-chalkboard-user ui-icon" aria-hidden="true"></i> ระบบนิเทศการสอน</span></div><p class="hint" style="margin:2px 0 0">ปิด = ซ่อนเมนู "นิเทศการสอน" จากทุกคน (ข้อมูลเดิมยังอยู่ เปิดใหม่ได้ทุกเมื่อ)</p></div>
+          <label class="sup-switch"><input type="checkbox" id="supOnSwitch" /><i></i><span id="supOnLabel">เปิดใช้งาน</span></label>
+        </div>
+        <div class="sup-onrow" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+          <div><b><i class="fa-solid fa-camera ui-icon" aria-hidden="true"></i> บันทึกรูปการนิเทศ</b><p class="hint" style="margin:2px 0 0">ผู้นิเทศอัปรูปได้คาบละ 2 รูป (เก็บใน Google Drive โฟลเดอร์ "นิเทศการสอน") · ปิด = ซ่อนช่องรูป รูปเดิมยังอยู่</p></div>
+          <label class="sup-switch"><input type="checkbox" id="supPhSwitch" /><i></i><span id="supPhLabel">เปิดใช้งาน</span></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- "ระบบเว็บ" tab (ตั้งแต่เวอร์ชันถัดไปหลัง 1.21) — แยกออกมาจาก "ทั่วไป" ไม่ใช่ super-admin-only: ทั้ง Super Admin และเจ้าหน้าที่ฝ่ายวิชาการจัดการได้
+         ภาคเรียน/ปีการศึกษาปัจจุบัน (ตั้งแต่ V12.0) — เดิมคำนวณจากวันที่จริงอัตโนมัติเสมอ ตั้งเองได้ มีผลเป็นค่าเริ่มต้นของตัวกรองภาคเรียนปัจจุบันทั่วทั้งระบบ
+         (ปฏิทิน/เช็คลิสต์/ตัวกรองหน้าฮับครู/หน้าแสดงผลงานสาธารณะ) ปล่อยว่างทั้งคู่ = กลับไปอัตโนมัติ -->
+    <div class="tab-panel" id="tab-website">
+
+      <!-- ข้อมูลหัวกระดาษ/ผู้ลงนามผู้อำนวยการ "บันทึกข้อความ" (ตั้งแต่ 1.25.081026) — ใช้พิมพ์ซ้ำอัตโนมัติในทุกใบบันทึกข้อความของทุกครูที่หน้า memo.html
+           ไม่ต้องให้ครูพิมพ์ชื่อผู้บริหารเอง — ตั้งแต่ 1.28.091026: เฉพาะ Super Admin เท่านั้น (ชื่อหัวหน้าฝ่าย/รองผู้อำนวยการฝ่าย
+           ย้ายไปอยู่การ์ด "ชื่อผู้ลงนามตามฝ่าย" ด้านล่างแล้ว ซึ่งเจ้าหน้าที่แต่ละฝ่ายกำหนดเองได้ — การ์ดนี้ถูกซ่อนจาก DOM เลยสำหรับ
+           เจ้าหน้าที่ฝ่ายวิชาการที่ไม่ใช่ Super Admin ด้วย class "super-admin-only" เหมือนส่วนอื่นๆ ที่สงวนสิทธิ์ไว้ -->
+      <div class="card super-admin-only memo-feature">
+        <div class="section-title"><i class="fas fa-file-lines ui-icon" style="font-size:17px" aria-hidden="true"></i> ข้อมูลสำหรับพิมพ์บันทึกข้อความ (ระดับโรงเรียน)</div>
+        <p class="hint" style="margin-top:-8px; margin-bottom:14px;">ข้อมูลหัวกระดาษและชื่อ-ตำแหน่งผู้อำนวยการ ที่จะพิมพ์ซ้ำอัตโนมัติในใบ "บันทึกข้อความ" ของครูทุกคน (เปิดจากหน้าฮับครู) ตั้งค่าไว้ครั้งเดียวที่นี่ — ส่วนชื่อหัวหน้า/รองผู้อำนวยการของแต่ละกลุ่มบริหารงาน ไปตั้งที่การ์ด "ชื่อผู้ลงนามตามกลุ่มบริหารงาน" ในแท็บ "ข้อมูลกลุ่มบริหารงาน"</p>
+        <div id="memoSettingsError" class="error-box" hidden></div>
+        <form id="memoSettingsForm">
+          <div class="field">
+            <label for="setSchoolName">ส่วนราชการ (ชื่อโรงเรียนเต็ม)</label>
+            <input id="setSchoolName" placeholder="เช่น โรงเรียนบุ่งคล้านคร" />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="setSchoolDistrict">อำเภอ</label>
+              <input id="setSchoolDistrict" placeholder="เช่น อำเภอบุ่งคล้า" />
+            </div>
+            <div class="field">
+              <label for="setSchoolProvince">จังหวัด</label>
+              <input id="setSchoolProvince" placeholder="เช่น จังหวัดบึงกาฬ" />
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="setMemoDirectorName">ผู้อำนวยการโรงเรียน — ผู้ลงนามแทน (ไม่บังคับ)</label>
+              <input id="setMemoDirectorName" placeholder="ว่าง = ใช้ผู้อำนวยการจากบัญชีผู้บริหาร" />
+              <p class="hint sg-auto" id="dirAutoHint" style="margin:4px 0 0"></p>
+            </div>
+            <div class="field">
+              <label for="setMemoDirectorPosition">ตำแหน่ง</label>
+              <input id="setMemoDirectorPosition" placeholder="ว่าง = ผู้อำนวยการ + ชื่อโรงเรียน" />
+            </div>
+          </div>
+          <button class="btn btn-primary" type="submit">บันทึก</button>
+        </form>
+      </div>
+
+      <div class="card super-admin-only">
+        <div class="section-title" style="justify-content:space-between;">
+          <span><i class="fas fa-tag ui-icon" style="font-size:17px" aria-hidden="true"></i> ประเภทงาน</span>
+          <button class="btn btn-primary btn-sm" id="openCreateCatBtn" type="button"><i class="fas fa-plus ui-icon" style="font-size:15px" aria-hidden="true"></i> เพิ่มประเภทงาน</button>
+        </div>
+        <p class="hint" style="margin-top:-8px; margin-bottom:14px;">กำหนดประเภทงานให้ครู/เจ้าหน้าที่เลือกตอนส่งงาน — ระบบจะสร้างโฟลเดอร์ย่อยใน Drive ตามชื่อประเภทงานให้อัตโนมัติ กดปุ่ม <b>"แก้ไข"</b> ที่แต่ละรายการเพื่อเปลี่ยนสี รูปแบบการ์ด (มีผลกับผลงานของ<b>ทุกครู</b>ในประเภทนี้ทันที) กลุ่มบริหารงานที่ดูแล การแจ้งเตือนอย่างเดียว การซ่อนจากหน้าสาธารณะ และข้อมูลเพิ่มเติมที่ครูต้องกรอกตอนส่งงาน</p>
+        <div id="catListWrap"><div class="loading">กำลังโหลด</div></div>
+      </div>
+
+      <!-- กลุ่มบริหารงาน (ตั้งแต่ 1.41.111026; เดิมคือการ์ด "ฝ่ายของเจ้าหน้าที่" ตั้งแต่ 1.26.081026) — Super Admin สร้างกลุ่มบริหารงานเอง (เปลี่ยนชื่อได้)
+           ครู/บุคลากรทุกคนสังกัดได้คนละ 1 กลุ่ม แล้วเลือก "เจ้าหน้าที่" (ได้สิทธิ์แอดมินของกลุ่ม) จากสมาชิกในกลุ่มนั้น กี่คนก็ได้ (แนะนำ 2-3 คน)
+           ชื่อกลุ่มที่เก็บคือส่วนท้าย เช่น "วิชาการ" → หน้าเว็บแสดง "กลุ่มบริหารงานวิชาการ" · ใช้ผูกกับประเภทงาน หัวเรื่องบันทึกข้อความ ชื่อผู้ลงนาม และคลังคำสั่ง -->
+      <div class="card super-admin-only" id="groupsCard">
+        <div class="section-title" style="justify-content:space-between;">
+          <span><i class="fas fa-building-user ui-icon" style="font-size:17px" aria-hidden="true"></i> กลุ่มบริหารงาน</span>
+          <button class="btn btn-primary btn-sm" id="openDeptAddBtn" type="button"><i class="fas fa-plus ui-icon" style="font-size:15px" aria-hidden="true"></i> เพิ่มกลุ่มบริหารงาน</button>
+        </div>
+        <p class="hint" style="margin-top:-8px; margin-bottom:14px;">สร้างกลุ่มบริหารงานของโรงเรียน (เช่น วิชาการ, งบประมาณ, บุคคล, ทั่วไป) แล้วกด "จัดการสมาชิก" เพื่อเลือกครูที่สังกัดกลุ่มนั้น — จากนั้นติ๊ก "เจ้าหน้าที่" จากสมาชิกในกลุ่มได้เลย เจ้าหน้าที่จะได้สิทธิ์แอดมินดูแลงานของกลุ่ม (เลือกกี่คนก็ได้ แนะนำ 2-3 คน) ส่วนครูที่ไม่ได้ติ๊กยังเป็นสมาชิกกลุ่มตามปกติ ทำเนียบบุคลากรจะแสดงเฉพาะว่าใครสังกัดกลุ่มใด ไม่บอกว่าใครเป็นเจ้าหน้าที่</p>
+        <div id="deptError" class="error-box" hidden></div>
+        <!-- 1.45.111026: เลือกดูทีละกลุ่มจากดร็อปดาวน์ (เดิมแสดงการ์ดทุกกลุ่มเรียงยาวลงมา) · เพิ่มกลุ่มผ่านป็อปอัป -->
+        <div class="dept-picker-row" id="deptPickerRow" hidden>
+          <label for="deptPick">เลือกกลุ่ม</label>
+          <select id="deptPick"></select>
+        </div>
+        <div id="deptListWrap"><div class="loading">กำลังโหลด</div></div>
+      </div>
+
+      <!-- ตำแหน่ง/กลุ่มสาระการเรียนรู้ของครูแต่ละคน (ตั้งแต่ 1.25.081026) — เติมในเนื้อหาเปิดของบันทึกข้อความอัตโนมัติเช่นกัน
+           ผู้ดูแลระบบเป็นผู้ตั้งค่าให้ (ครูไม่กรอกเอง) รายชื่อดึงจากรายชื่อผู้ใช้เดียวกับแท็บ "จัดการบัญชี"
+           รวมบัญชีเจ้าหน้าที่ฝ่ายวิชาการ (ที่มีหน้าฮับ) ด้วย ไม่ใช่แค่บัญชีครู เพราะเจ้าหน้าที่ก็เป็นครูที่ส่งงานผ่านระบบเหมือนกัน -->
+      <div class="card">
+        <div class="section-title"><i class="fas fa-users ui-icon" style="font-size:17px" aria-hidden="true"></i> ตำแหน่ง/กลุ่มสาระการเรียนรู้ของครู/เจ้าหน้าที่</div>
+        <p class="hint" style="margin-top:-8px; margin-bottom:14px;">ใช้เติมในเนื้อหาเปิดของบันทึกข้อความส่งงานโดยอัตโนมัติ (ครูและเจ้าหน้าที่ที่มีหน้าฮับ) — กดแก้ไขทีละคน</p>
+        <input type="search" id="teacherInfoSearch" placeholder="ค้นหาชื่อ" aria-label="ค้นหาชื่อครู" style="margin-bottom:10px;" />
+        <div id="teacherInfoError" class="error-box" hidden></div>
+        <div id="teacherInfoTableWrap"><div class="loading">กำลังโหลด</div></div>
+      </div>
+
+      <!-- 1.94: ตัวเลือกตำแหน่ง (Super Admin เท่านั้น) — เพิ่ม/ลบ/เรียงลำดับ เช่น เพิ่ม "พนักงานราชการ" · ลำดับ = ตำแหน่งเริ่มต้น → สูงสุด (ทำเนียบเรียงจากสูงสุดลงมา) -->
+      <div class="card super-admin-only" id="posOptCard">
+        <div class="section-title"><i class="fas fa-id-badge ui-icon" style="font-size:17px" aria-hidden="true"></i> ตัวเลือกตำแหน่ง</div>
+        <p class="hint" style="margin-top:-8px; margin-bottom:12px;">รายการตำแหน่งให้เลือกตอนแก้ไขตำแหน่งของครู/เจ้าหน้าที่ — เรียงจาก<b>ตำแหน่งเริ่มต้นไปสูงสุด</b> (ทำเนียบบุคลากรเรียงจากล่างขึ้นบน) · ลบตัวเลือกแล้ว บัญชีที่ใช้ตำแหน่งนั้นอยู่ยังเก็บค่าเดิมไว้</p>
+        <div id="posOptList" class="pos-opt-list"></div>
+        <div class="pos-opt-add"><input type="text" id="posOptNew" maxlength="60" placeholder="เช่น พนักงานราชการ" aria-label="ตำแหน่งใหม่" /><button type="button" class="btn btn-secondary btn-sm" id="posOptAdd"><i class="fas fa-plus" aria-hidden="true"></i> เพิ่ม</button></div>
+        <div id="posOptError" class="error-box" hidden style="margin-top:8px;"></div>
+        <div style="margin-top:10px; display:flex; gap:8px;"><button type="button" class="btn btn-primary btn-sm" id="posOptSave" disabled>บันทึกตัวเลือกตำแหน่ง</button><button type="button" class="btn btn-ghost btn-sm" id="posOptReset">คืนค่าเริ่มต้น</button></div>
+      </div>
+
+    <!-- Display-order tab (ปรับแต่งการแสดงผลงาน — เฉพาะ Super Admin ตั้งแต่ V11.5)
+         แทนที่หน้า "จัดการ Layout" เดิม (V11.1) ที่ตัดออกไปแล้ว — เดิมต้องจัดเรียงทีละครู ตอนนี้จัดลำดับ "ประเภทงาน" ครั้งเดียว
+         มีผลกับผลงานทุกชิ้นของทุกครูโดยอัตโนมัติ (ใครส่งงานประเภทไหนไว้ ก็เรียงตามลำดับประเภทงานนี้เหมือนกันหมดทุกคน) -->
+      <div class="card super-admin-only">
+        <div class="section-title"><i class="fas fa-arrow-down-wide-short ui-icon" style="font-size:17px" aria-hidden="true"></i> ลำดับการแสดงผลงานตามประเภทงาน</div>
+        <p class="hint" style="margin-top:-8px; margin-bottom:14px;">จัดลำดับก่อน-หลังของ "ประเภทงาน" ด้วยปุ่ม ▲ ▼ ด้านล่าง — ผลงานของครูทุกคนจะเรียงตามลำดับประเภทงานนี้เหมือนกันหมดโดยอัตโนมัติในหน้าโชว์ผลงานสาธารณะ (ผลงานในประเภทงานเดียวกันเรียงตามวันที่ส่งล่าสุดก่อนเป็นค่ารอง) · รายการ <b>เกียรติบัตร</b> คือกล่องเกียรติบัตรที่ครูได้รับจากคลังเกียรติบัตร เลื่อนไปไว้ตำแหน่งใดก็ได้ ส่วน<b>รูปแบบการ์ดพรีวิว</b>ไปตั้งที่แท็บ "ทั่วไป → ประเภทงาน"</p>
+        <div id="displayOrderWrap"><div class="loading">กำลังโหลด</div></div>
+      </div>
+      <div class="super-admin-only" id="displayOrderSaveBar" style="display:flex; justify-content:flex-end; gap:10px; margin: 6px 0 30px;" hidden>
+        <button class="btn btn-primary" id="saveDisplayOrderBtn" type="button">บันทึกลำดับ</button>
+      </div>
+
+      <!-- ทำเนียบบุคลากร (ตั้งแต่ 1.32.101026): Super Admin เลือกได้ว่าจะเปิดให้ใครดู -->
+      <div class="card super-admin-only">
+        <div class="section-title"><i class="fas fa-address-book ui-icon" style="font-size:17px" aria-hidden="true"></i> ทำเนียบบุคลากรโรงเรียน</div>
+        <p class="hint" style="margin-top:-8px; margin-bottom:14px;">เลือกว่าจะให้ใครดูหน้า "ทำเนียบบุคลากร" ได้ — หน้านี้แสดงชื่อ ตำแหน่ง กลุ่มสาระฯ กลุ่มบริหารงาน และรูปโปรไฟล์ของผู้บริหารและครู/บุคลากร (ไม่แสดงชื่อผู้ใช้ ข้อมูลบัญชี หรือว่าใครเป็นเจ้าหน้าที่)</p>
+        <div id="directoryModeError" class="error-box" hidden></div>
+        <div class="field">
+          <label for="setDirectoryMode">การแสดงทำเนียบ</label>
+          <select id="setDirectoryMode">
+            <option value="login">เฉพาะผู้ที่เข้าสู่ระบบ (ค่าเริ่มต้น)</option>
+            <option value="public">เปิดสาธารณะ (ใครก็เปิดดูได้ ไม่ต้องล็อกอิน)</option>
+            <option value="off">ปิดทำเนียบ</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- แท็บ "ข้อมูลฝ่าย" (ตั้งแต่ 1.32.101026): ย้าย "ชื่อผู้ลงนามตามฝ่าย" และ "หัวเรื่องบันทึกข้อความ" มาไว้ที่นี่ -->
+    <div class="tab-panel memo-feature" id="tab-deptinfo">
+      <!-- ชื่อผู้ลงนามตามฝ่าย (ตั้งแต่ 1.28.091026): ชื่อ-ตำแหน่ง "หัวหน้าฝ่าย" + "รองผู้อำนวยการฝ่าย" ของแต่ละฝ่าย — เจ้าหน้าที่
+           แต่ละฝ่ายกำหนดชื่อของฝ่ายตัวเองได้เอง (ไม่ต้องรอ Super Admin) Super Admin เลือกฝ่ายจากดรอปดาวน์ได้ทุกฝ่าย ส่วนเจ้าหน้าที่
+           ฝ่ายวิชาการ (staff) จะเห็นเฉพาะฝ่ายของตัวเองล็อกไว้ให้เลย (ตรงกับสิทธิ์จริงฝั่ง Worker — requireDepartmentManager) -->
+      <div class="card">
+        <div class="section-title"><i class="fas fa-user-tie ui-icon" style="font-size:17px" aria-hidden="true"></i> ชื่อผู้ลงนามตามกลุ่มบริหารงาน</div>
+        <p class="hint" style="margin-top:-8px; margin-bottom:14px;">ชื่อดึงจากบัญชีผู้ใช้อัตโนมัติ — หัวหน้ากลุ่ม = ติ๊ก "หัวหน้ากลุ่มบริหารงาน" ในบัญชีครู · รองผู้อำนวยการ = เลือก "ดูแลกลุ่มบริหารงาน" ในบัญชีผู้บริหาร (ตั้งที่ แท็บข้อมูลหลัก › การ์ด "ตำแหน่ง/กลุ่มสาระการเรียนรู้" › แก้ไข) · ใช้ในบันทึกข้อความ ใบลา ขอเวลาเรียน · กรอกชื่อด้านล่างเฉพาะเมื่อมีผู้ลงนามแทน (รักษาการ)</p>
+        <div id="deptSignersError" class="error-box" hidden></div>
+        <form id="deptSignersForm">
+          <div class="field" id="deptSignersDeptFieldWrap">
+            <label for="deptSignersDept">กลุ่มบริหารงาน</label>
+            <select id="deptSignersDept"></select>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="setDeptHeadName">หัวหน้ากลุ่มบริหารงาน — ผู้ลงนามแทน (ไม่บังคับ)</label>
+              <p class="hint sg-auto" data-sg-auto="head" style="margin:0 0 6px"></p>
+              <input id="setDeptHeadName" placeholder="ว่าง = ใช้หัวหน้ากลุ่มจากบัญชีครู" />
+              <select class="dsg-pick" data-dsg-for="setDeptHeadName" aria-label="เลือกหัวหน้ากลุ่มจากรายชื่อในระบบ" hidden></select>
+            </div>
+            <div class="field">
+              <label for="setDeptHeadPosition">ตำแหน่ง</label>
+              <input id="setDeptHeadPosition" placeholder="ว่าง = หัวหน้ากลุ่มบริหารงาน…" />
+              <div class="dsg-sug" data-dsg-sug="head"></div>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="setDeptDeputyName">รองผู้อำนวยการกลุ่มบริหารงาน — ผู้ลงนามแทน (ไม่บังคับ)</label>
+              <p class="hint sg-auto" data-sg-auto="deputy" style="margin:0 0 6px"></p>
+              <input id="setDeptDeputyName" placeholder="ว่าง = ใช้รองฯ จากบัญชีผู้บริหาร" />
+              <select class="dsg-pick" data-dsg-for="setDeptDeputyName" aria-label="เลือกรองผู้อำนวยการจากรายชื่อในระบบ" hidden></select>
+            </div>
+            <div class="field">
+              <label for="setDeptDeputyPosition">ตำแหน่ง</label>
+              <input id="setDeptDeputyPosition" placeholder="ว่าง = รองผู้อำนวยการกลุ่มบริหารงาน…" />
+              <div class="dsg-sug" data-dsg-sug="deputy"></div>
+            </div>
+          </div>
+          <button class="btn btn-primary" type="submit">บันทึก</button>
+        </form>
+      </div>
+
+      <!-- หัวเรื่องบันทึกข้อความ (ตั้งแต่ 1.28.091026): เจ้าหน้าที่แต่ละฝ่ายสร้างหัวเรื่องของฝ่ายตัวเองไว้ล่วงหน้า พร้อมผูกกับ
+           "ประเภทงาน" ที่เกี่ยวข้อง — ครูเลือกหัวเรื่องนี้จากหน้าฮับแทนการพิมพ์หัวเรื่องเองทั้งหมด (ตามข้อ 1 ที่ผู้ใช้ขอ) -->
+      <div class="card">
+        <div class="section-title" style="justify-content:space-between;">
+          <span><i class="fas fa-list-check ui-icon" style="font-size:17px" aria-hidden="true"></i> หัวเรื่องบันทึกข้อความ</span>
+          <button class="btn btn-primary btn-sm" id="openCreateMemoSubjectBtn" type="button"><i class="fas fa-plus ui-icon" style="font-size:15px" aria-hidden="true"></i> เพิ่มหัวเรื่อง</button>
+        </div>
+        <p class="hint" style="margin-top:-8px; margin-bottom:14px;">หัวเรื่องที่ครูเลือกได้ตอนกดปุ่ม "จัดทำบันทึกข้อความ" ในหน้าฮับ — ผูกกับประเภทงานที่เกี่ยวข้องไว้ รายการผลงานที่แนบได้จะถูกกรองให้เหลือเฉพาะประเภทงานที่เลือกไว้นี้เท่านั้น (เจ้าหน้าที่เห็น/จัดการได้เฉพาะหัวเรื่องของกลุ่มบริหารงานตัวเอง)</p>
+        <div id="memoSubjectListWrap"><div class="loading">กำลังโหลด</div></div>
+      </div>
+    </div>
+
+    <!-- Create/edit memo-subject modal (ตั้งแต่ 1.28.091026) -->
+    <div class="modal-backdrop" id="memoSubjectModal" hidden>
+      <div class="modal-box modal-box-wide">
+        <button type="button" class="modal-close-x" id="memoSubjectModalCloseX" aria-label="ปิด">✕</button>
+        <h3 id="memoSubjectModalTitle">เพิ่มหัวเรื่องบันทึกข้อความ</h3>
+        <div id="memoSubjectError" class="error-box" hidden></div>
+        <form id="memoSubjectForm" style="text-align:left;">
+          <input type="hidden" id="msEditId" value="" />
+          <div class="field" id="msDeptFieldWrap">
+            <label for="msDepartment">กลุ่มบริหารงาน</label>
+            <select id="msDepartment"></select>
+          </div>
+          <div class="field">
+            <label for="msSubject">หัวเรื่อง</label>
+            <input id="msSubject" required placeholder="เช่น ส่งแผนและกำหนดการสอน" />
+          </div>
+          <div class="field">
+            <label for="msDefaultBody">เนื้อหาเริ่มต้น</label>
+            <textarea id="msDefaultBody" rows="3" placeholder="เนื้อหาเริ่มต้นของบันทึกข้อความ (ใส่ {N} แทนจำนวนรายการที่แนบได้ — ไม่บังคับ)"></textarea>
+          </div>
+          <div class="field">
+            <label>ประเภทงานที่เกี่ยวข้อง (เลือกได้หลายรายการ)</label>
+            <div id="msCategoryCheckboxes"><div class="loading">กำลังโหลด</div></div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-primary" type="submit" id="msSubmitBtn">เพิ่มหัวเรื่อง</button>
+            <button class="btn btn-ghost btn-close" type="button" id="memoSubjectModalClose">ยกเลิก</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Accounts tab (เฉพาะ Super Admin ตั้งแต่ V10.0) -->
+    <div class="tab-panel super-admin-only" id="tab-accounts">
+      <div class="card">
+        <div class="section-title" style="justify-content:space-between;">
+          <span><i class="fas fa-users ui-icon" style="font-size:17px" aria-hidden="true"></i> รายชื่อผู้ใช้งานทั้งหมด</span>
+          <button class="btn btn-primary btn-sm" id="openCreateUserBtn" type="button"><i class="fas fa-plus ui-icon" style="font-size:15px" aria-hidden="true"></i> เพิ่มผู้ใช้ใหม่</button>
+        </div>
+        <!-- ค้นหา + กรองประเภทบัญชี/สถานะ (1.45.111026) -->
+        <div class="user-toolbar">
+          <input type="search" id="userSearch" placeholder="ค้นหาชื่อ หรือ Username" aria-label="ค้นหาบัญชี" />
+          <select id="userTypeFilter" aria-label="กรองตามประเภทบัญชี">
+            <option value="">ทุกประเภทบัญชี</option>
+            <option value="teacher">ครู</option>
+            <option value="staff">เจ้าหน้าที่</option>
+            <option value="sysadmin">แอดมินระบบ</option>
+            <option value="executive">ผู้บริหาร</option>
+            <option value="intern">นักศึกษาฝึกสอน</option>
+          </select>
+          <select id="userStatusFilter" aria-label="กรองตามสถานะ">
+            <option value="">ทุกสถานะ</option>
+            <option value="active">ใช้งานอยู่</option>
+            <option value="archived">ระงับ</option>
+          </select>
+        </div>
+        <div class="hint" id="userCount" style="margin:-4px 0 8px;"></div>
+        <!-- 1.85: คำแนะนำครั้งแรก — แสดงอีกครั้งให้ทุกคน (Super Admin) -->
+        <div class="welcome-bulk super-admin-only" id="welcomeBulk" hidden><span><b>คำแนะนำครั้งแรก</b><small id="welcomeBulkCount"></small></span><button type="button" class="btn btn-secondary btn-sm" id="welcomeBulkBtn"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> แสดงอีกครั้งให้ทุกคน</button></div>
+        <div id="userTableWrap" class="table-wrap"><div class="loading">กำลังโหลด</div></div>
+      </div>
+    </div>
+
+    <!-- External links tab (เว็บไซต์โรงเรียน — ตั้งแต่ V11.9, เฉพาะ Super Admin) — ปุ่มลิงก์ไปเว็บไซต์โรงเรียนที่จะไปแสดงในหน้าฮับเป็นส่วนใหม่ก่อนปฏิทิน -->
+    <div class="tab-panel super-admin-only" id="tab-extlinks">
+      <div class="card">
+        <div class="section-title" style="justify-content:space-between;">
+          <span><i class="fas fa-up-right-from-square ui-icon" style="font-size:17px" aria-hidden="true"></i> ปุ่มลิงก์เว็บไซต์โรงเรียน</span>
+          <button class="btn btn-primary btn-sm" id="openCreateExtLinkBtn" type="button"><i class="fas fa-plus ui-icon" style="font-size:15px" aria-hidden="true"></i> เพิ่มปุ่ม</button>
+        </div>
+        <p class="hint" style="margin-top:-8px; margin-bottom:14px;">สร้างปุ่มลิงก์ไปเว็บไซต์โรงเรียน (เช่น ระบบอื่นของโรงเรียน เว็บไซต์หน่วยงาน) ไปแสดงในหน้าฮับของทุกบัญชีที่มีฮับ เป็นส่วนใหม่ก่อนปฏิทิน — กดปุ่มแล้วเปิดลิงก์ในแท็บเบราว์เซอร์ใหม่ทันที ถ้าอัปโหลดรูปภาพไว้ด้วย ปุ่มจะแสดงเป็นรูปนั้นแทนปุ่มสีข้อความ (ปุ่มรูปภาพแสดงผลจริงที่ขนาด <b>160×60px</b> เป๊ะ — สร้างรูปต้นฉบับขนาด <b>320×120px</b> พอดี คือ 2 เท่าของขนาดแสดงผลจริงเพื่อความคมชัด อัตราส่วน 8:3 พื้นหลังโปร่งใส จะเต็มปุ่มสนิทไม่มีขอบขาวหรือถูกครอบตัด) จัดลำดับก่อน-หลังได้ด้วยปุ่ม ▲ ▼ ท้ายแถว</p>
+        <div id="extLinkListWrap"><div class="loading">กำลังโหลด</div></div>
+      </div>
+    </div>
+
+    <!-- 1.98.1: นิเทศการสอน — เปิด/ปิดระบบ + สิทธิ์รายคน (จัดการ / ดูผล) -->
+    <!-- 2.02.4: จัดการผู้ดูแล — รวมผู้ดูแลของแต่ละงาน (นิเทศ · ชุมนุม · คลังรูปภาพ · การแจ้งลา/ไปราชการ) ไว้ที่เดียว (เฉพาะผู้ดูแลระบบสูงสุด) -->
+    <div class="tab-panel super-admin-only" id="tab-managers">
+      <p class="hint" style="margin:0 0 12px">ผู้ดูแลระบบสูงสุดเป็นผู้ดูแลทุกงานอยู่แล้ว · เพิ่มคนอื่นจากรายชื่อในระบบ แล้วกดบันทึกของแต่ละกล่อง</p>
+      <div class="card">
+        <div class="section-title"><span><i class="fa-solid fa-chalkboard-user ui-icon" aria-hidden="true"></i> ผู้ดูแลงานนิเทศการสอน <span class="hint" style="margin:0;font-weight:400">(กำหนดรายคน)</span></span></div>
+        <div id="supPermTp" style="margin-bottom:10px"></div><!-- 2.28.0: ตัวเลือกครูแบบหน้าแจ้งลา -->
+        <div id="supPermWrap"><div class="loading">กำลังโหลด</div></div>
+        <p class="hint">จัดการงานนิเทศ = สร้างรอบ · กำหนดผู้นิเทศ · ตั้งแบบประเมิน · ลงวัน · ตารางนิเทศ &nbsp;|&nbsp; ดูผลการนิเทศ = คะแนน · ข้อเสนอแนะ · ความพึงพอใจ · รายงาน PDF · ผู้นิเทศเห็นผลที่ตัวเองประเมินเสมอ · ครูทุกคนเห็น "ตารางนิเทศรวม" (ไม่มีคะแนน)</p>
+        <div style="text-align:right"><button type="button" class="btn btn-success" id="supPermSave"><i class="fa-solid fa-check" aria-hidden="true"></i> บันทึกสิทธิ์</button></div>
+      </div>
+      <div class="card mg-card" data-mgk="club">
+        <div class="section-title"><span><i class="fa-solid fa-people-group ui-icon" aria-hidden="true"></i> ผู้ดูแลงานชุมนุม</span></div>
+        <div class="mg-wrap"><div class="loading">กำลังโหลด</div></div>
+        <p class="hint"><b>จัดการ</b> = ดู/แก้ทุกชุมนุม · ย้ายนักเรียน · ตั้งวันชุมนุม ผู้ลงนาม ข้อความในเล่ม · แก้ภาคเรียนที่ผ่านมาได้ &nbsp;|&nbsp; <b>ดูผล</b> = ดูทุกชุมนุมและนักเรียน (แก้ไม่ได้)</p>
+        <div style="text-align:right"><button type="button" class="btn btn-success" data-mg-save="club"><i class="fa-solid fa-check" aria-hidden="true"></i> บันทึกผู้ดูแลงานชุมนุม</button></div>
+      </div>
+      <div class="card mg-card" data-mgk="gallery">
+        <div class="section-title"><span><i class="fa-solid fa-images ui-icon" aria-hidden="true"></i> ผู้ดูแลคลังรูปภาพ</span></div>
+        <div class="mg-wrap"><div class="loading">กำลังโหลด</div></div>
+        <p class="hint">ผู้ดูแลแก้ไข ลบ เพิ่มรูป และเปิด/ปิดการอัปของครูได้ทุกอัลบั้ม</p>
+        <div style="text-align:right"><button type="button" class="btn btn-success" data-mg-save="gallery"><i class="fa-solid fa-check" aria-hidden="true"></i> บันทึกผู้ดูแลคลังรูปภาพ</button></div>
+      </div>
+      <div class="card mg-card" data-mgk="care">
+        <div class="section-title"><span><i class="fa-solid fa-user-clock ui-icon" aria-hidden="true"></i> ผู้ดูแลกิจการนักเรียน (BNK Care Center)</span></div>
+        <div class="mg-wrap"><div class="loading">กำลังโหลด</div></div>
+        <p class="hint"><b>จัดการ</b> = ตั้งค่า (รหัส PIN · คะแนน) + เข้าส่วนคะแนนพฤติกรรมใน BNK Care Center ด้วยบัญชีเว็บส่งงาน &nbsp;|&nbsp; <b>ดูผล</b> = ดูรายงานในหน้ากิจการนักเรียนอย่างเดียว</p>
+        <div style="text-align:right"><button type="button" class="btn btn-success" data-mg-save="care"><i class="fa-solid fa-check" aria-hidden="true"></i> บันทึกผู้ดูแลกิจการนักเรียน</button></div>
+      </div>
+      <div class="card mg-card" data-mgk="tt">
+        <div class="section-title"><span><i class="fa-solid fa-table-cells-large ui-icon" aria-hidden="true"></i> ผู้ดูแลการจัดตารางเรียน</span></div>
+        <div class="mg-wrap"><div class="loading">กำลังโหลด</div></div>
+        <p class="hint">ใช้หน้าจัดตารางเรียนได้ (ฉบับร่าง · คลังรายวิชา · ประกาศใช้) เมื่อเปิดระบบจัดตารางเรียนแล้ว · เปิด/ปิดระบบ อยู่ที่หน้าจัดตารางเรียน › แท็บประกาศใช้ · แยกจากผู้ดูแลข้อมูลนักเรียน</p>
+        <div style="text-align:right"><button type="button" class="btn btn-success" data-mg-save="tt"><i class="fa-solid fa-check" aria-hidden="true"></i> บันทึกผู้ดูแลการจัดตารางเรียน</button></div>
+      </div>
+      <div class="card mg-card" data-mgk="sub">
+        <div class="section-title"><span><i class="fa-solid fa-people-arrows ui-icon" aria-hidden="true"></i> ผู้ดูแลระบบสอนแทน</span></div>
+        <div class="mg-wrap"><div class="loading">กำลังโหลด</div></div>
+        <p class="hint">จัดครูสอนแทน · ล็อก · ประกาศ · ดูสรุป (มีผลเมื่อเปิดระบบสอนแทน) · เปิด/ปิดระบบและตั้งค่าอื่น อยู่ที่หน้าสอนแทน › ตั้งค่า</p>
+        <div style="text-align:right"><button type="button" class="btn btn-success" data-mg-save="sub"><i class="fa-solid fa-check" aria-hidden="true"></i> บันทึกผู้ดูแลระบบสอนแทน</button></div>
+      </div>
+      <div class="card mg-card" data-mgk="stu">
+        <div class="section-title"><span><i class="fa-solid fa-id-card ui-icon" aria-hidden="true"></i> ผู้ดูแลข้อมูลนักเรียน</span></div>
+        <div class="mg-wrap"><div class="loading">กำลังโหลด</div></div>
+        <p class="hint"><b>จัดการ</b> = แก้รายชื่อ · นำเข้าจาก Excel · เลื่อนชั้น · ครูที่ปรึกษา · เกณฑ์ติดตาม &nbsp;|&nbsp; ครูทุกคน / ผู้บริหารดูรายชื่อและพิมพ์รายชื่อได้อยู่แล้ว (2.40.2) · นักศึกษาฝึกสอนเห็นเฉพาะห้องที่สอน</p>
+        <div style="text-align:right"><button type="button" class="btn btn-success" data-mg-save="stu"><i class="fa-solid fa-check" aria-hidden="true"></i> บันทึกผู้ดูแลข้อมูลนักเรียน</button></div>
+      </div>
+      <div class="card mg-card" data-mgk="plan"><!-- 2.41.0 -->
+        <div class="section-title"><span><i class="fa-solid fa-clipboard-list ui-icon" aria-hidden="true"></i> ผู้ดูแลโครงการและงบประมาณ (กลุ่มงานนโยบายและแผน)</span></div>
+        <div class="mg-wrap"><div class="loading">กำลังโหลด</div></div>
+        <p class="hint"><b>จัดการ</b> = ตั้งแผนปฏิบัติการ / ยอดจัดสรร · ตรวจ อนุมัติ ส่งกลับแก้ทุกโครงการ · ตั้งค่าแบบฟอร์ม (ผู้ลงนาม กลยุทธ์ มาตรฐาน) &nbsp;|&nbsp; <b>ดูผล</b> = ดูทุกโครงการและสรุปงบ (แก้ไม่ได้) · ผู้ดูแลระบบสูงสุด / แอดมินระบบ ตรวจได้ทุกอย่าง · ระบบปิดอยู่ = ใช้ได้เฉพาะแอดมินและผู้ดูแล (เปิดที่หน้าโครงการและงบประมาณ › ตั้งค่า)</p>
+        <div style="text-align:right"><button type="button" class="btn btn-success" data-mg-save="plan"><i class="fa-solid fa-check" aria-hidden="true"></i> บันทึกผู้ดูแลโครงการและงบประมาณ</button></div>
+      </div>
+      <div class="card mg-card" data-mgk="guide">
+        <div class="section-title"><span><i class="fa-solid fa-graduation-cap ui-icon" aria-hidden="true"></i> ผู้ดูแลงานแนะแนว (ผลการศึกษาต่อ ม.6)</span></div>
+        <div class="mg-wrap"><div class="loading">กำลังโหลด</div></div>
+        <p class="hint"><b>จัดการ</b> = ตรวจ/แก้ข้อมูลนักเรียน · เปิด-ปิดฟอร์มนักเรียน · ปรับรวมชื่อมหาวิทยาลัย/คณะ/สาขา · <b>ดูผล</b> = ดูรายงานทุกห้อง · ผู้บริหารดูผลได้อัตโนมัติ</p>
+        <div style="text-align:right"><button type="button" class="btn btn-success" data-mg-save="guide"><i class="fa-solid fa-check" aria-hidden="true"></i> บันทึกผู้ดูแลงานแนะแนว</button></div>
+      </div>
+      <div class="card mg-card" data-mgk="att">
+        <div class="section-title"><span><i class="fa-solid fa-clipboard-check ui-icon" aria-hidden="true"></i> ผู้ดูสรุปการเช็คชื่อ</span></div>
+        <div class="mg-wrap"><div class="loading">กำลังโหลด</div></div>
+        <p class="hint">เห็นแท็บ <b>การเช็คชื่อประจำสัปดาห์</b> ในหน้าวิชาที่สอน (สรุปทุกห้อง · รายห้อง · ครูที่ไม่เช็ค · ครูที่เช็คย้อนหลัง) ดูได้อย่างเดียว · ผู้บริหาร / แอดมินระบบ ดูได้อัตโนมัติ</p>
+        <div style="text-align:right"><button type="button" class="btn btn-success" data-mg-save="att"><i class="fa-solid fa-check" aria-hidden="true"></i> บันทึกผู้ดูสรุปการเช็คชื่อ</button></div>
+      </div>
+      <div class="card mg-card" data-mgk="reqtime">
+        <div class="section-title"><span><i class="fa-solid fa-person-running ui-icon" aria-hidden="true"></i> ผู้ดูแลการขอเวลาเรียน (ผู้อนุมัติ)</span></div>
+        <!-- 2.18.0: ปิด = ลงข้อมูลได้เฉพาะผู้ดูแลระบบ / แอดมินระบบ (นักเรียนเดินเอกสารเอง) · เปิด = ครูทุกคนขอเอง รอผู้ดูแลอนุมัติ -->
+        <div class="sup-onrow" style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border)">
+          <!-- 2.34.0: 3 โหมด — ปิด / เปิดระบบแบบอนุมัติ / เปิดระบบแบบรายงานเอง -->
+          <div><b><label for="rtModeSel"><i class="fa-solid fa-users ui-icon" aria-hidden="true"></i> โหมดหน้าขอเวลาเรียน</label></b><p class="hint" style="margin:2px 0 0" id="rtModeHint"></p></div>
+          <select id="rtModeSel" style="max-width:260px"><option value="off">ปิด (แอดมินลงข้อมูลเอง)</option><option value="approve">เปิดระบบแบบอนุมัติ</option><option value="self">เปิดระบบแบบรายงานเอง</option></select>
+        </div>
+        <div class="mg-wrap"><div class="loading">กำลังโหลด</div></div>
+        <p class="hint"><b>จัดการ</b> = อนุมัติ / ไม่อนุมัติคำขอเวลาเรียน · ได้กระดิ่งเมื่อมีคำขอใหม่ &nbsp;|&nbsp; <b>ดูผล</b> = ดูรายการอย่างเดียว · ครูทุกคนขอเวลาเรียนได้ · ยังไม่มีรายชื่อ = ผู้ดูแลระบบอนุมัติเอง</p>
+        <div style="text-align:right"><button type="button" class="btn btn-success" data-mg-save="reqtime"><i class="fa-solid fa-check" aria-hidden="true"></i> บันทึกผู้ดูแลการขอเวลาเรียน</button></div>
+      </div>
+      <div class="card mg-card" data-mgk="leave">
+        <div class="section-title"><span><i class="fa-solid fa-plane-departure ui-icon" aria-hidden="true"></i> ผู้ดูแลการแจ้งลา / ไปราชการ</span></div>
+        <!-- 2.16.0: หน้าแจ้งลา / ไปราชการ (leave.html) — ปิด = ช่วงทดสอบ เห็นเฉพาะผู้ดูแลระบบ แอดมินระบบ และผู้ดูแลในรายชื่อนี้ -->
+        <div class="sup-onrow" style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border)">
+          <div><b><i class="fa-solid fa-users ui-icon" aria-hidden="true"></i> เปิดหน้าแจ้งลา / ไปราชการ ให้ครูทุกคน</b><p class="hint" style="margin:2px 0 0">ปิด = ช่วงทดสอบ: เห็นเฉพาะผู้ดูแลระบบ แอดมินระบบ และผู้ดูแลด้านล่าง · ครูอื่นยังแจ้งลาในหน้าวิชาที่สอนแบบเดิม · ข้อมูลที่อนุมัติแล้วส่งไปเว็บเช็คชื่อตามปกติ</p></div>
+          <label class="sup-switch"><input type="checkbox" id="lvOnSwitch" /><i></i><span id="lvOnLabel">ปิดอยู่ (ทดสอบ)</span></label>
+        </div>
+        <div class="mg-wrap"><div class="loading">กำลังโหลด</div></div>
+        <p class="hint"><b>จัดการ</b> = อนุมัติ · แจ้งแทนครู · ตั้งค่าหน้าแจ้งลา &nbsp;|&nbsp; <b>ดูผล</b> = ดูรายการทั้งหมดและข้อความสรุปอย่างเดียว</p>
+        <div style="text-align:right"><button type="button" class="btn btn-success" data-mg-save="leave"><i class="fa-solid fa-check" aria-hidden="true"></i> บันทึกผู้ดูแลการแจ้ง</button></div>
+      </div>
+    </div>
+
+    <!-- Log tab (ประวัติการส่งงานและลบงาน — เปลี่ยนชื่อจาก "ประวัติการลบ" และเฉพาะ Super Admin ตั้งแต่ V10.0) -->
+    <div class="tab-panel super-admin-only" id="tab-log">
+      <div class="card">
+        <div class="section-title" style="justify-content:space-between;">
+          <span><i class="fas fa-trash ui-icon" style="font-size:17px" aria-hidden="true"></i> ประวัติการส่งงานและลบงาน</span>
+          <button class="btn btn-danger btn-sm" id="clearLogBtn" type="button"><i class="fas fa-broom ui-icon" style="font-size:15px" aria-hidden="true"></i> ล้างประวัติทั้งหมด</button>
+        </div>
+        <p class="hint" style="margin-top:-8px; margin-bottom:14px;">บันทึกการส่งงาน การลบไฟล์ และการลบบัญชีถาวรทั้งหมดในระบบ — ลบรายการประวัติออกได้ด้วยปุ่ม "ลบ" ท้ายแถว</p>
+        <!-- 1.52.121026: ตัวกรองค้นหาประวัติ -->
+        <div class="log-filter" id="logFilter">
+          <input type="search" id="logQ" placeholder="ค้นหาชื่อไฟล์ / เจ้าของ / ผู้ทำรายการ" aria-label="ค้นหา" />
+          <select id="logType" aria-label="กรองตามประเภท"><option value="">ทุกการกระทำ</option><option value="submit">ส่งงาน</option><option value="delete">ลบไฟล์</option><option value="purge_user">ลบบัญชีถาวร</option></select>
+          <label class="log-date"><span>ตั้งแต่</span><input type="date" id="logFrom" /></label>
+          <label class="log-date"><span>ถึง</span><input type="date" id="logTo" /></label>
+          <button type="button" class="btn btn-ghost btn-sm" id="logReset"><i class="fa-solid fa-rotate-left"></i> ล้างตัวกรอง</button>
+        </div>
+        <div class="hint log-count" id="logCount"></div>
+        <div id="logTableWrap" class="table-wrap"><div class="loading">กำลังโหลด</div></div>
+      </div>
+    </div>
+
+    <!-- System log tab (ประวัติระบบ — แทนที่ "Log ประกาศ" เดิม, ย้ายมาเป็นแท็บสุดท้าย ตั้งแต่ V10.0)
+         ตั้งแต่เวอร์ชันถัดไปหลัง 1.21: เจ้าหน้าที่ฝ่ายวิชาการเห็นแท็บนี้ได้เหมือนเดิม แต่จะไม่เห็นรายการที่ Super Admin เป็นผู้ทำรายการ (กรองฝั่งเซิร์ฟเวอร์)
+         และมีปุ่ม "ล้างประวัติทั้งหมด" เพิ่มให้ Super Admin เท่านั้น (super-admin-only) -->
+    <div class="tab-panel" id="tab-systemlog">
+      <div class="card">
+        <div class="section-title" style="justify-content:space-between;">
+          <span><i class="fas fa-clock-rotate-left ui-icon" style="font-size:17px" aria-hidden="true"></i> ประวัติระบบ</span>
+          <button class="btn btn-danger btn-sm super-admin-only" id="clearSystemLogBtn" type="button"><i class="fas fa-broom ui-icon" style="font-size:15px" aria-hidden="true"></i> ล้างประวัติทั้งหมด</button>
+        </div>
+        <p class="hint" style="margin-top:-8px; margin-bottom:14px;">บันทึกการปรับแต่งค่าเว็บ การแจ้งประกาศ และการกำหนดงาน/กำหนดการในปฏิทิน</p>
+        <!-- 1.52.121026: ตัวกรองค้นหาประวัติ -->
+        <div class="log-filter" id="slogFilter">
+          <input type="search" id="slogQ" placeholder="ค้นหารายละเอียด / ผู้ทำรายการ" aria-label="ค้นหา" />
+          <select id="slogType" aria-label="กรองตามประเภท"><option value="">ทุกหมวด</option><option value="settings">ปรับแต่งค่า</option><option value="announcement">ประกาศ</option><option value="event">กำหนดการ/งาน</option></select>
+          <label class="log-date"><span>ตั้งแต่</span><input type="date" id="slogFrom" /></label>
+          <label class="log-date"><span>ถึง</span><input type="date" id="slogTo" /></label>
+          <button type="button" class="btn btn-ghost btn-sm" id="slogReset"><i class="fa-solid fa-rotate-left"></i> ล้างตัวกรอง</button>
+        </div>
+        <div class="hint log-count" id="slogCount"></div>
+        <div id="systemLogTableWrap" class="table-wrap"><div class="loading">กำลังโหลด</div></div>
+      </div>
+    </div>
+
+    <!-- 2.02.0: อุปกรณ์ที่เข้าสู่ระบบ (ทุกบัญชี) — เข้าพร้อมกันได้ 3 เครื่อง (Super Admin 1) · ออกจากเครื่องที่เลือก / เครื่องอื่นทั้งหมด / ทุกเครื่อง -->
+    <div class="tab-panel" id="tab-devices">
+      <div class="card dv-card">
+        <div class="dv-sum" id="dvSum"><div class="loading">กำลังโหลด</div></div>
+        <div id="dvList"></div>
+        <div id="dvActs"></div>
+        <div class="hint" style="margin-top:10px;"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> เปลี่ยนรหัสผ่านแล้ว เครื่องอื่นทั้งหมดจะออกจากระบบอัตโนมัติ · ทำมือถือหาย แจ้งผู้ดูแลระบบให้สั่งออกจากทุกเครื่องได้</div>
+      </div>
+    </div>
+
+    <!-- System info tab (ข้อมูลระบบ — ตั้งแต่ 1.41.111026, Super Admin เท่านั้น): ขนาดฐานข้อมูล D1, พื้นที่ Google Drive และพื้นที่ที่แต่ละบัญชีใช้
+         ไม่กำหนดเพดานให้ Drive (เป็นของโรงเรียน) แสดงตัวเลขจริงอย่างเดียว — ต้องใช้ Drive relay เวอร์ชัน 1.36 ขึ้นไป (มี action storageSummary/folderUsage) -->
+    <div class="tab-panel" id="tab-sysinfo">
+      <div class="card super-admin-only">
+        <div class="section-title" style="justify-content:space-between;">
+          <span><i class="fas fa-database ui-icon" style="font-size:17px" aria-hidden="true"></i> ข้อมูลระบบ</span>
+          <button class="btn btn-secondary btn-sm" id="sysInfoRefreshBtn" type="button"><i class="fas fa-rotate ui-icon" style="font-size:15px" aria-hidden="true"></i> คำนวณใหม่</button>
+        </div>
+        <p class="hint" style="margin-top:-8px; margin-bottom:14px;">ดูว่าพื้นที่เก็บข้อมูลของระบบใช้ไปเท่าไรแล้ว — ฐานข้อมูล (Cloudflare D1) และไฟล์ผลงานใน Google Drive ของโรงเรียน พร้อมพื้นที่ที่แต่ละบัญชีใช้ (ไม่มีการกำหนดเพดานให้แต่ละบัญชี)</p>
+        <div id="sysInfoBody"><div class="loading">กำลังโหลด</div></div>
+      </div>
+      <!-- เครดิต (1.46.121026 — เดิม "Signature Credit" ของ 1.45 ปรับเป็นเครดิตธรรมดาตามที่ผู้ใช้ขอ) ทุกบัญชีเห็น -->
+      <div class="card credit-card" id="creditCard">
+        <div class="section-title"><i class="fas fa-circle-info ui-icon" style="font-size:17px" aria-hidden="true"></i> เครดิต</div>
+        <dl class="credit-dl">
+          <dt>ระบบ</dt><dd><span class="js-site-name">BNKAcademicHub</span> — ระบบส่งผลงานครูและคลังคำสั่งของโรงเรียนบุ่งคล้านคร</dd>
+          <dt>เวอร์ชัน</dt><dd id="creditVersion"></dd>
+          <dt>ผู้พัฒนา</dt><dd>นายจีรศักดิ์ ชมภูวัฒนา (Jeerasak Chomphuwattana) ครู โรงเรียนบุ่งคล้านคร</dd>
+          <dt>เครื่องมือ</dt><dd>Built with AI assistance</dd>
+          <dt>ลิขสิทธิ์</dt><dd>© <span id="creditCopyright"></span> โรงเรียนบุ่งคล้านคร สงวนลิขสิทธิ์ · ผลงานในระบบเป็นลิขสิทธิ์ของเจ้าของผลงาน</dd>
+          <dt>ติดต่อ</dt><dd>แจ้งปัญหาการใช้งาน: <a id="creditMail" href="#"></a> · <a href="privacy.html">นโยบายความเป็นส่วนตัว</a></dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create user modal -->
+  <div class="modal-backdrop super-admin-only" id="createUserModal" hidden>
+    <div class="modal-box modal-box-wide">
+      <button type="button" class="modal-close-x" id="createUserModalCloseX" aria-label="ปิด">✕</button>
+      <h3>เพิ่มผู้ใช้ใหม่</h3>
+      <div id="createUserError" class="error-box" hidden></div>
+      <form id="createUserForm" style="text-align:left;">
+        <div class="field-row">
+          <div class="field">
+            <label for="cuName">ชื่อ-สกุล</label>
+            <input id="cuName" required />
+          </div>
+          <div class="field">
+            <label for="cuUsername">Username</label>
+            <input id="cuUsername" required placeholder="เช่น kru.somchai" autocapitalize="none" spellcheck="false" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="cuPassword">รหัสผ่านเริ่มต้น</label>
+            <input id="cuPassword" required placeholder="อย่างน้อย 4 ตัวอักษร" />
+          </div>
+          <div class="field">
+            <label for="cuPasswordConfirm">ยืนยันรหัสผ่านเริ่มต้น</label>
+            <input id="cuPasswordConfirm" required placeholder="พิมพ์ซ้ำอีกครั้ง" />
+          </div>
+        </div>
+        <!-- ประเภทบัญชี (ตั้งแต่ 1.42.111026 — เดิมชื่อช่อง "Role"): ครูต้องเลือกกลุ่มบริหารงาน และแต่งตั้งเป็นเจ้าหน้าที่ของกลุ่มได้ทันที -->
+        <div class="field">
+          <label for="cuRole">ประเภทบัญชี</label>
+          <select id="cuRole">
+            <option value="teacher">ครู</option>
+            <option value="executive">ผู้บริหาร</option>
+            <option value="intern">นักศึกษาฝึกสอน</option>
+            <option value="superadmin">Super Admin (ไม่มีหน้าฮับส่วนตัว)</option>
+          </select>
+        </div>
+        <!-- 2.02.0: นักศึกษาฝึกสอน — ครูพี่เลี้ยง (จากครูในระบบ) + สถาบัน + ช่วงวันที่ฝึกสอน (ครบวันสิ้นสุด = เข้าระบบไม่ได้) -->
+        <div id="cuInternFields" hidden>
+          <div class="field">
+            <label for="cuMentor">ครูพี่เลี้ยง <span style="color:var(--danger)">*</span></label>
+            <select id="cuMentor"><option value="">— เลือกครูพี่เลี้ยง —</option></select>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="cuUni">สถาบัน</label><input id="cuUni" maxlength="120" placeholder="เช่น มหาวิทยาลัยราชภัฏ..." /></div>
+            <div class="field"><label for="cuMajor">วิชาเอก</label><input id="cuMajor" maxlength="80" placeholder="เช่น ภาษาอังกฤษ" /></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="cuFrom">เริ่มฝึกสอน</label><input type="date" id="cuFrom" /></div>
+            <div class="field"><label for="cuUntil">สิ้นสุด (บัญชีปิดเองเมื่อพ้นวันนี้) <span style="color:var(--danger)">*</span></label><input type="date" id="cuUntil" /></div>
+          </div>
+          <div class="hint" style="margin:-4px 0 12px;">ครูพี่เลี้ยงตั้งค่าคาบสอน ชุมนุม สิทธิ์ และมอบหมายงานได้เองที่หน้า "วิชาที่สอน" แท็บนักศึกษาฝึกสอน · นักศึกษาไม่ต้องส่งงานตามกำหนดการของโรงเรียน</div>
+        </div>
+        <!-- ตำแหน่งผู้บริหาร (ตั้งแต่ 1.32.101026) — แสดงเฉพาะตอนเลือกประเภทบัญชีเป็นผู้บริหาร -->
+        <div class="field" id="cuExecPositionField" hidden>
+          <label for="cuExecPosition">ตำแหน่งผู้บริหาร</label>
+          <select id="cuExecPosition">
+            <option value="ผู้อำนวยการ">ผู้อำนวยการ</option>
+            <option value="รองผู้อำนวยการ">รองผู้อำนวยการ</option>
+          </select>
+        </div>
+        <!-- กลุ่มบริหารงาน (1.44.111026: ครูเลือก "ไม่ระบุ" ได้ — ต้องเลือกกลุ่มเฉพาะเมื่อแต่งตั้งเป็นเจ้าหน้าที่) — เดิม 1.42 บังคับเลือก — ครูและเจ้าหน้าที่ต้องสังกัดกลุ่มใดกลุ่มหนึ่ง -->
+        <div class="field" id="cuDepartmentField">
+          <label for="cuDepartment">กลุ่มบริหารงานที่สังกัด</label>
+          <select id="cuDepartment"><option value="">ไม่ระบุ (ยังไม่ได้แต่งตั้งเข้ากลุ่ม)</option></select>
+        </div>
+        <div class="field" id="cuStaffField">
+          <label style="display:flex; align-items:center; gap:8px; font-weight:500;">
+            <input type="checkbox" id="cuIsStaff" style="width:auto;" />
+            แต่งตั้งเป็นเจ้าหน้าที่ของกลุ่มบริหารงานนี้ (ได้สิทธิ์แอดมินของกลุ่ม)
+          </label>
+        </div>
+        <!-- 1.58: วันที่เริ่มปฏิบัติงานที่โรงเรียน — ครูย้ายเข้าใหม่จะไม่ถูกนับว่า "ยังไม่ส่ง" งานที่ครบกำหนดก่อนวันนี้ -->
+        <div class="field" id="cuJoinField">
+          <label for="cuJoinedAt">เริ่มปฏิบัติงานที่โรงเรียนเมื่อ <span class="hint date-thai" id="cuJoinedThai"></span></label>
+          <input type="date" id="cuJoinedAt" />
+          <div class="hint" style="margin-top:4px;">ครูย้ายเข้าใหม่: ไม่นับงานที่ครบกำหนดก่อนวันนี้ · ครูเดิมที่ต้องนับทุกงาน ให้ล้างช่องนี้ (ไม่ระบุ)</div>
+        </div>
+        <div class="hint" style="margin-bottom:14px;">username จะถูกแปลงเป็นตัวพิมพ์เล็กให้อัตโนมัติ — ล็อกอินได้ทั้งตัวพิมพ์เล็กและใหญ่ ส่วนรหัสผ่านแยกตัวพิมพ์เล็ก/ใหญ่ตามที่ตั้งไว้</div>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">สร้างบัญชี</button>
+          <button type="button" class="btn btn-ghost btn-close" id="createUserClose">ยกเลิก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add work category modal (เดิมเป็นฟอร์มฝังอยู่ในหน้า ตั้งแต่ V-ถัดไปหลัง V10.1 เปลี่ยนเป็นป็อปอัป + เลือกข้อมูลที่ต้องกรอกได้) -->
+  <div class="modal-backdrop" id="createCatModal" hidden>
+    <div class="modal-box modal-box-wide">
+      <button type="button" class="modal-close-x" id="createCatModalCloseX" aria-label="ปิด">✕</button>
+      <h3>เพิ่มประเภทงาน</h3>
+      <div id="createCatError" class="error-box" hidden></div>
+      <!-- แยกเป็น 2 แท็บย่อย (ตั้งแต่เวอร์ชันถัดไปหลัง 1.22) — เดิมยัดทุกช่องไว้แท็บเดียวทำให้ป็อปอัปสูงมาก (ร่วมกับ
+           การแก้ .modal-box ให้เลื่อนได้ใน style.css) ลดความสูงที่เห็นพร้อมกันลงโดยแยก "พื้นฐาน" (ชื่อ/สี/รูปแบบการ์ด/
+           แจ้งเตือนอย่างเดียว) ออกจาก "ข้อมูลที่ต้องกรอก" (รายการ checkbox ที่จะยาวขึ้นเรื่อยๆ ถ้าเพิ่มตัวเลือกใหม่ในอนาคต)
+           ช่อง required (catName) อยู่ในแท็บแรกที่ active อยู่เสมอตอนเปิดป็อปอัป จึงไม่ชนปัญหา required ซ่อนอยู่ใน
+           แท็บที่ไม่ active เหมือนที่เคยพบใน evCategory ของป็อปอัปกำหนดการ -->
+      <div class="tabs" style="margin-bottom:14px;">
+        <button type="button" class="ev-tab-btn active" id="catTabBtn-basic" data-cat-tab="basic">พื้นฐาน</button>
+        <button type="button" class="ev-tab-btn" id="catTabBtn-fields" data-cat-tab="fields">ข้อมูลที่ต้องกรอก</button>
+      </div>
+      <form id="createCatForm" style="text-align:left;">
+        <div class="ev-tab-panel active" id="catTab-basic">
+          <div class="field-row">
+            <div class="field" style="flex:1;">
+              <label for="catName">ชื่อประเภทงาน</label>
+              <input id="catName" required placeholder="เช่น ผลงานวิจัยในชั้นเรียน" />
+            </div>
+            <!-- 1.65: ไม่มีช่องเลือกสีแล้ว — สีประเภทงานตามสีของกลุ่มบริหารงานที่ผูกไว้ -->
+            <input type="hidden" id="catColor" value="#3457d5" />
+          </div>
+          <div class="field">
+            <label style="display:flex; align-items:flex-start; gap:8px; font-weight:500; cursor:pointer;"><input type="checkbox" id="catSendPrefix" style="width:auto; margin-top:3px;" /><span><span style="display:block;">เติมคำว่า "ส่ง" นำหน้าชื่อในกำหนดส่งงาน</span><span class="hint" style="margin:0;">เช่น "ส่งแผนการจัดการเรียนรู้" — กำหนดส่งงานเดิมของประเภทนี้เปลี่ยนตามด้วย (ชื่อที่ขึ้นต้นด้วย "ส่ง" อยู่แล้วไม่เติมซ้ำ)</span></span></label>
+          </div>
+          <div class="field">
+            <label for="catTemplate">รูปแบบการ์ดที่ใช้แสดงผลงาน</label>
+            <select id="catTemplate"></select>
+            <div class="hint" style="margin-top:4px;">มีผลกับผลงานทุกชิ้นของทุกครูที่ส่งในประเภทงานนี้ — เปลี่ยนทีหลังได้เสมอที่รายการด้านล่าง</div>
+          </div>
+          <!-- 1.93: วิธีส่งงาน 3 แบบ (เดิมเป็นช่องติ๊ก "ไม่ส่งผ่านระบบ") -->
+          <div class="field">
+            <label>วิธีส่งงานของประเภทนี้</label>
+            <div class="cat-mode" id="catSubMode">
+              <label class="cat-mode-opt"><input type="radio" name="catSubMode" value="system" checked /><span><b>ส่งผ่านระบบ (อัปโหลดไฟล์)</b><small>ครูกดปุ่ม "ส่งงาน" แนบไฟล์ — ขึ้นในเช็คลิสต์และสรุปการส่งงาน</small></span></label>
+              <label class="cat-mode-opt"><input type="radio" name="catSubMode" value="survey" /><span><b>ตอบแบบสำรวจ</b><small>ครูตอบคำถามแทนการแนบไฟล์ (ตั้งคำถามที่แท็บ "ข้อมูลที่ต้องกรอก" — เลือกได้ข้อเดียว / หลายข้อ / คะแนน 1–5 / ข้อความ) — ขึ้นในเช็คลิสต์และสรุปการส่งงาน เจ้าหน้าที่ดูสรุปผลและส่งออก Excel ได้ · ไม่ใช้พื้นที่ Google Drive</small></span></label>
+              <label class="cat-mode-opt"><input type="radio" name="catSubMode" value="notice" /><span><b>แจ้งเตือนอย่างเดียว</b><small>ไม่มีปุ่มส่งงาน ไม่มีการตรวจ — เป็นแค่การ์ดแจ้งเตือนในปฏิทิน/กำหนดการ</small></span></label>
+              <label class="cat-mode-opt"><input type="radio" name="catSubMode" value="check" /><span><b>แจ้งเตือน + เจ้าหน้าที่ตรวจรายคน</b><small>ครูส่งงานนอกระบบ (เช่น ส่งเล่มที่ห้องกลุ่มบริหารงาน) แล้วเจ้าหน้าที่กด "ตรวจแล้ว" ทีละคน — ขึ้นในเช็คลิสต์ของครูและนับในสรุปการส่งงาน · ตั้งให้ครูกด "แจ้งว่าส่งแล้ว" ได้ที่กำหนดการแต่ละรายการ</small></span></label>
+            </div>
+          </div>
+          <div class="field">
+            <label for="catRoomMode">งานตามห้อง</label>
+            <select id="catRoomMode">
+              <option value="0">ไม่ใช่ — ส่งรายคนตามปกติ</option>
+              <option value="1">สมุดโฮมรูม (ดึงบันทึกจากเว็บเช็คชื่อ ทำ PDF ให้)</option>
+              <option value="2">ส่งไฟล์รายห้อง (ครูที่ปรึกษาอัปโหลดไฟล์ของห้อง)</option>
+              <option value="3">ตรวจรายห้อง (ส่งนอกระบบ เจ้าหน้าที่ติ๊กว่าห้องไหนส่งแล้ว)</option>
+            </select>
+            <div class="hint" style="margin-top:4px;">ส่ง/ตรวจ 1 ครั้งต่อห้องต่อรอบ ครูที่ปรึกษาคนใดคนหนึ่งของห้องส่งได้ · เจ้าหน้าที่เห็นในสรุปการส่งงานว่าห้องไหนส่งแล้ว · ใช้รายชื่อห้องและครูที่ปรึกษาจากเว็บเช็คชื่อ (ต้องเชื่อมและผูกรายชื่อครูแล้ว) · งานตามห้องต้องเลือกวิธีส่งงานเป็น "ส่งผ่านระบบ"</div>
+          </div>
+          <!-- ฝ่ายที่ดูแล + การแสดงผลในหน้าสาธารณะ (ตั้งแต่ 1.26.081026) -->
+          <div class="field">
+            <label for="catDepartment">กลุ่มบริหารงานที่ดูแล</label>
+            <select id="catDepartment"><option value="">ทุกกลุ่มบริหารงาน (ไม่ระบุ)</option></select>
+            <div class="hint" style="margin-top:4px;">ถ้าเลือกกลุ่มบริหารงาน เฉพาะเจ้าหน้าที่ของกลุ่มนั้นเท่านั้นที่จะเห็น/จัดการกำหนดการและสรุปการส่งงานของประเภทงานนี้ — ปล่อยเป็น "ทุกกลุ่มบริหารงาน" ให้เจ้าหน้าที่ทุกกลุ่มจัดการได้เหมือนเดิม</div>
+          </div>
+          <div class="field">
+            <label style="display:flex; align-items:flex-start; gap:8px; font-weight:500; cursor:pointer;">
+              <input type="checkbox" id="catHideFromPortfolio" style="width:auto; margin-top:3px;" />
+              <span><span style="display:block;">ไม่แสดงในหน้าแสดงผลงานครู (view.html)</span><span class="hint" style="margin:0;">เผื่อผลงานประเภทนี้ไม่ควรเปิดเผยต่อสาธารณะ — ยังส่งงาน/เห็นในแดชบอร์ด/บันทึกข้อความ/สรุปการส่งงานได้ตามปกติ แค่ไม่ขึ้นหน้าแสดงผลงานสาธารณะเท่านั้น</span></span>
+            </label>
+          </div>
+        </div>
+        <div class="ev-tab-panel" id="catTab-fields">
+          <div class="field">
+            <label>ข้อมูลที่ครูผู้ส่งต้องกรอกเพิ่มเติม (ถ้ามี)</label>
+            <div class="hint" style="margin-top:-2px; margin-bottom:8px;">เลือกเฉพาะที่จำเป็นสำหรับประเภทงานนี้ — เช่น ใบเกียรติบัตรอบรมมักต้องมี "วันที่" และ "สถานที่อบรม"</div>
+            <div id="catFieldsCheckboxes"></div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">เพิ่มประเภทงาน</button>
+          <button type="button" class="btn btn-ghost btn-close" id="createCatClose">ยกเลิก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- จัดการบัญชี (ตั้งแต่ 1.29.091026) — Super Admin เท่านั้น
+       1.42.111026: แยกเป็น 3 แท็บ "ข้อมูล" (ชื่อ/รูปโปรไฟล์/ตั้งรหัสผ่าน) · "ประเภทบัญชี" (เดิม "เปลี่ยน Role" + กลุ่มบริหารงานที่ต้องสังกัด + แต่งตั้งเจ้าหน้าที่)
+       · "สถานะ" (สถานะบัญชี + ระงับ/คืนสิทธิ์ + ลบถาวร) แทนป็อปอัปย่อยเดิม (ตั้งรหัสผ่านใหม่ / เปลี่ยน Role / กลุ่มบริหารงาน) ที่เปิดซ้อนกันทีละอัน -->
+  <div class="modal-backdrop super-admin-only" id="manageUserModal" hidden>
+    <div class="modal-box modal-box-wide">
+      <button type="button" class="modal-close-x" id="manageUserModalCloseX" aria-label="ปิด">✕</button>
+      <h3>จัดการบัญชี</h3>
+      <div id="manageUserTarget" class="mu-target"></div>
+      <div class="tabs mu-tabs" role="tablist">
+        <button type="button" class="ev-tab-btn active" id="muTabBtn-info" data-mu-tab="info" role="tab"><i class="fas fa-id-card ui-icon" aria-hidden="true"></i> ข้อมูล</button>
+        <button type="button" class="ev-tab-btn" id="muTabBtn-type" data-mu-tab="type" role="tab"><i class="fas fa-user-tag ui-icon" aria-hidden="true"></i> ประเภทบัญชี</button>
+        <button type="button" class="ev-tab-btn" id="muTabBtn-status" data-mu-tab="status" role="tab"><i class="fas fa-user-shield ui-icon" aria-hidden="true"></i> สถานะ</button>
+      </div>
+
+      <!-- แท็บ 1: ข้อมูล -->
+      <div class="ev-tab-panel active" id="muTab-info">
+        <form id="muNameForm" class="mu-section" style="text-align:left;">
+          <div class="mu-section-title">ชื่อ-สกุล</div>
+          <div class="mu-inline">
+            <input id="muName" maxlength="100" autocomplete="off" aria-label="ชื่อ-สกุล" />
+            <button type="submit" class="btn btn-primary btn-sm" id="muNameSave">บันทึกชื่อ</button>
+          </div>
+          <div class="hint" style="margin-top:4px;">ไฟล์ผลงานเดิมใน Google Drive ยังอยู่ในโฟลเดอร์ชื่อเดิม ส่วนไฟล์ที่ส่งหลังจากนี้จะอยู่ในโฟลเดอร์ชื่อใหม่</div>
+          <div class="error-box" id="muNameError" hidden style="margin:8px 0 0;"></div>
+        </form>
+        <!-- รูปโปรไฟล์ของบัญชีนี้ (ตั้งแต่ 1.33.101026) -->
+        <div class="mu-section">
+          <div class="mu-section-title">รูปโปรไฟล์</div>
+          <div class="manage-avatar-box" id="manageAvatarBox" style="margin:0;">
+            <span class="profile-avatar" id="manageAvatarPreview"></span>
+            <div class="manage-avatar-actions">
+              <input type="file" id="manageAvatarFile" aria-label="เลือกรูปโปรไฟล์" accept="image/*" hidden />
+              <button type="button" class="btn btn-secondary btn-sm" id="manageAvatarPick">เลือก/เปลี่ยนรูป</button>
+              <button type="button" class="btn btn-primary btn-sm" id="manageAvatarSave" hidden>บันทึกรูปนี้</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="manageAvatarRemove" hidden>ลบรูป</button>
+              <div class="error-box" id="manageAvatarError" hidden style="margin:0;"></div>
+            </div>
+          </div>
+        </div>
+        <!-- 1.85: คำแนะนำครั้งแรก (ป็อปอัปต้อนรับ) — แสดงอีกครั้งรายคน -->
+        <div class="mu-section" id="muWelcomeSec" hidden>
+          <div class="mu-section-title">คำแนะนำครั้งแรก</div>
+          <div class="mu-welcome"><span id="muWelcomeState"></span><button type="button" class="btn btn-secondary btn-sm" id="muWelcomeReset"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> แสดงอีกครั้ง</button></div>
+          <div class="hint" style="margin-top:4px;">กดแล้ว ครั้งหน้าที่บัญชีนี้เข้าระบบ จะเห็นป็อปอัปต้อนรับอีกครั้ง</div>
+        </div>
+        <!-- 2.02.0: ข้อมูลการฝึกสอน (เฉพาะบัญชีนักศึกษาฝึกสอน) -->
+        <form id="muInternForm" class="mu-section" style="text-align:left;" hidden>
+          <div class="mu-section-title"><i class="fa-solid fa-user-graduate" aria-hidden="true"></i> ข้อมูลการฝึกสอน</div>
+          <div class="field"><label for="muMentor">ครูพี่เลี้ยง</label><select id="muMentor"></select><div class="hint" style="margin-top:4px;">เปลี่ยนครูพี่เลี้ยง = คาบสอนและชุมนุมที่ครูคนเดิมตั้งไว้ถูกล้าง (งานที่มอบหมายเดิมยังอยู่)</div></div>
+          <div class="field-row">
+            <div class="field"><label for="muUni">สถาบัน</label><input id="muUni" maxlength="120" /></div>
+            <div class="field"><label for="muMajor">วิชาเอก</label><input id="muMajor" maxlength="80" /></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="muFrom">เริ่มฝึกสอน</label><input type="date" id="muFrom" /></div>
+            <div class="field"><label for="muUntil">สิ้นสุด (บัญชีปิดเองเมื่อพ้นวันนี้)</label><input type="date" id="muUntil" /></div>
+          </div>
+          <div class="error-box" id="muInternError" hidden style="margin:0 0 8px;"></div>
+          <button type="submit" class="btn btn-success btn-sm"><i class="fa-solid fa-check" aria-hidden="true"></i> บันทึกข้อมูลการฝึกสอน</button>
+        </form>
+        <form id="muPwForm" class="mu-section" style="text-align:left;">
+          <div class="mu-section-title">ตั้งรหัสผ่านใหม่</div>
+          <div class="field-row">
+            <div class="field"><label for="muPw">รหัสผ่านใหม่</label><input id="muPw" type="text" minlength="4" placeholder="อย่างน้อย 4 ตัวอักษร" autocomplete="off" /></div>
+            <div class="field"><label for="muPwConfirm">ยืนยันรหัสผ่านใหม่</label><input id="muPwConfirm" type="text" minlength="4" placeholder="พิมพ์ซ้ำอีกครั้ง" autocomplete="off" /></div>
+          </div>
+          <div class="error-box" id="muPwError" hidden style="margin:0 0 8px;"></div>
+          <button type="submit" class="btn btn-primary btn-sm" id="muPwSave">บันทึกรหัสผ่านใหม่</button>
+        </form>
+      </div>
+
+      <!-- แท็บ 2: ประเภทบัญชี -->
+      <div class="ev-tab-panel" id="muTab-type">
+        <form id="muTypeForm" style="text-align:left;">
+          <div class="hint" id="muTypeCurrent" style="margin-bottom:10px;"></div>
+          <div class="field">
+            <label for="muType">ประเภทบัญชี</label>
+            <select id="muType">
+              <option value="teacher">ครู</option>
+              <option value="sysadmin">แอดมินระบบ</option>
+              <option value="executive">ผู้บริหาร</option>
+              <option value="superadmin">Super Admin</option>
+              <option value="intern" disabled>นักศึกษาฝึกสอน (เพิ่มเป็นบัญชีใหม่เท่านั้น)</option>
+            </select>
+          </div>
+          <div id="muTeacherFields">
+            <div class="field">
+              <label for="muDept">กลุ่มบริหารงานที่สังกัด</label>
+              <select id="muDept"><option value="">ไม่ระบุ (ยังไม่ได้แต่งตั้งเข้ากลุ่ม)</option></select>
+              <div class="hint" style="margin-top:4px;">1 คนสังกัดได้ 1 กลุ่ม — ครูที่ยังไม่ได้รับแต่งตั้งเข้ากลุ่ม (เช่น ครูย้ายมาใหม่) เลือก "ไม่ระบุ" ไว้ก่อนได้ ส่วนเจ้าหน้าที่ต้องมีกลุ่มเสมอ</div>
+            </div>
+            <div class="field mu-staff-box">
+              <label style="display:flex; align-items:flex-start; gap:8px; font-weight:500; cursor:pointer;">
+                <input type="checkbox" id="muStaff" style="width:auto; margin-top:3px;" />
+                <span><span style="display:block;">แต่งตั้งเป็นเจ้าหน้าที่ของกลุ่มบริหารงานนี้</span><span class="hint" style="margin:0;">เจ้าหน้าที่ได้สิทธิ์แอดมินเฉพาะงานของกลุ่มที่สังกัด (ประเภทงาน กำหนดการ สรุปการส่งงาน ไฟล์คำสั่ง) และยังส่งผลงานของตนเองได้เหมือนครู</span></span>
+              </label>
+            </div>
+          </div>
+          <div class="field" id="muPosField" hidden>
+            <label for="muPos">ตำแหน่งผู้บริหาร</label>
+            <select id="muPos">
+              <option value="ผู้อำนวยการ">ผู้อำนวยการ</option>
+              <option value="รองผู้อำนวยการ">รองผู้อำนวยการ</option>
+            </select>
+          </div>
+          <div class="hint" id="muTypeHint" style="margin-bottom:12px;"></div>
+          <div class="error-box" id="muTypeError" hidden style="margin:0 0 10px;"></div>
+          <button type="submit" class="btn btn-primary btn-sm" id="muTypeSave">บันทึกประเภทบัญชี</button>
+        </form>
+      </div>
+
+      <!-- แท็บ 3: สถานะ -->
+      <div class="ev-tab-panel" id="muTab-status">
+        <!-- 2.02.0: อุปกรณ์ที่เข้าสู่ระบบของบัญชีนี้ + สั่งออกทุกเครื่อง -->
+        <div class="mu-section" id="muDevSection">
+          <div class="mu-section-title"><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i> อุปกรณ์ที่เข้าสู่ระบบ</div>
+          <div id="muDevList" class="hint">กำลังโหลด...</div>
+          <button type="button" class="btn btn-secondary btn-sm" id="muDevRevoke" style="margin-top:8px;color:var(--danger);"><i class="fa-solid fa-power-off" aria-hidden="true"></i> ออกจากระบบทุกเครื่อง</button>
+          <div class="hint" style="margin-top:4px;">ใช้กรณีทำมือถือหาย หรือลืมออกจากคอมพิวเตอร์ส่วนกลาง · ตั้งรหัสผ่านใหม่ก็ออกทุกเครื่องเช่นกัน</div>
+        </div>
+        <!-- 1.58: วันที่เริ่มปฏิบัติงานที่โรงเรียน (ใช้ตัดสินว่าต้องส่งงานไหนบ้าง) -->
+        <div class="mu-section" id="muJoinSection">
+          <div class="mu-section-title">เริ่มปฏิบัติงานที่โรงเรียน</div>
+          <div class="mu-join-row">
+            <input type="date" id="muJoinedAt" aria-label="วันที่เริ่มปฏิบัติงาน" />
+            <span class="hint date-thai" id="muJoinedThai"></span>
+            <button type="button" class="btn btn-primary btn-sm" id="muJoinSave" disabled>บันทึก</button>
+          </div>
+          <div class="hint" style="margin-top:6px;">นับว่า "ต้องส่ง" เฉพาะงานที่ครบกำหนดตั้งแต่วันนี้เป็นต้นไป · ไม่ระบุ (ล้างช่อง) = นับทุกงาน</div>
+          <div class="error-box" id="muJoinError" hidden style="margin:8px 0 0;"></div>
+        </div>
+        <div class="mu-section">
+          <div class="mu-section-title">สถานะบัญชี</div>
+          <div class="mu-status-row"><span id="muStatusBadge"></span><span class="hint" id="muStatusText"></span></div>
+          <div style="margin-top:10px;" id="muStatusAction"></div>
+        </div>
+        <div class="mu-section mu-danger">
+          <div class="mu-section-title">ลบบัญชีถาวร</div>
+          <div class="hint" id="muPurgeHint" style="margin-bottom:8px;"></div>
+          <button type="button" class="btn btn-danger btn-sm" id="muPurgeBtn">ลบถาวร</button>
+        </div>
+      </div>
+
+      <div class="modal-actions"><button type="button" class="btn btn-ghost btn-close" id="manageUserClose">ปิด</button></div>
+    </div>
+  </div>
+
+  <!-- ลบบัญชีถาวร (ตั้งแต่ 1.30.091026) — ลบได้เฉพาะบัญชีที่ "ระงับ" แล้ว และต้องพิมพ์ Username ยืนยัน (เซิร์ฟเวอร์ตรวจซ้ำอีกชั้น)
+       หน้าเว็บเรียก adminPurgeUser ซ้ำเป็นรอบๆ จนได้ done:true (Worker แผนฟรีลบไฟล์ได้ครั้งละจำกัด) แล้วแสดงสรุปผลในป็อปอัปเดียวกันนี้ -->
+  <div class="modal-backdrop super-admin-only" id="purgeUserModal" hidden>
+    <div class="modal-box">
+      <button type="button" class="modal-close-x" id="purgeUserModalCloseX" aria-label="ปิด">✕</button>
+      <h3>ลบบัญชีถาวร</h3>
+      <div id="purgeUserForm">
+        <p id="purgeUserTarget" style="margin:0 0 10px;"></p>
+        <div class="error-box" style="margin-bottom:12px;">
+          <strong>การกระทำนี้ย้อนกลับไม่ได้</strong> สิ่งที่จะถูกลบ:
+          <ul style="margin:6px 0 0 18px; padding:0;">
+            <li>บัญชีผู้ใช้ และรูปโปรไฟล์</li>
+            <li>ผลงานที่ส่งไว้ทั้งหมด (ไฟล์ใน Google Drive จะถูกย้ายลงถังขยะ กู้คืนได้ประมาณ 30 วัน)</li>
+            <li>ชื่อในประวัติต่างๆ จะถูกแทนด้วย "บัญชีที่ถูกลบ" (เก็บแถวประวัติไว้)</li>
+          </ul>
+        </div>
+        <label for="purgeUserConfirmInput" style="display:block; margin-bottom:6px;">พิมพ์ Username <strong id="purgeUserNeedName"></strong> เพื่อยืนยัน</label>
+        <input type="text" id="purgeUserConfirmInput" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;">
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost btn-close" id="purgeUserCancel">ยกเลิก</button>
+          <button type="button" class="btn btn-danger" id="purgeUserGo" disabled>ลบถาวร</button>
+        </div>
+      </div>
+      <div id="purgeUserProgress" hidden>
+        <p id="purgeUserStatus" style="margin:0 0 10px;"></p>
+        <div id="purgeUserFailed" class="error-box" hidden></div>
+        <div class="modal-actions"><button type="button" class="btn btn-ghost btn-close" id="purgeUserDone" hidden>ปิด</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- แก้ไขประเภทงาน (ตั้งแต่ 1.29.091026) — รวมตัวเลือกแก้ไขทั้งหมดของประเภทงานไว้ในป็อปอัปเดียว แทนการวาง dropdown/checkbox ไว้ในแต่ละแถวของรายการ
+       (เดิมมีแค่ป็อปอัป "ข้อมูลที่ต้องกรอก" อย่างเดียว) โครงเดียวกับป็อปอัป "เพิ่มประเภทงาน" (แท็บ พื้นฐาน / ข้อมูลที่ต้องกรอก) -->
+  <div class="modal-backdrop" id="editCatModal" hidden>
+    <div class="modal-box modal-box-wide">
+      <button type="button" class="modal-close-x" id="editCatModalCloseX" aria-label="ปิด">✕</button>
+      <h3 id="editCatTitle">แก้ไขประเภทงาน</h3>
+      <div id="editCatError" class="error-box" hidden></div>
+      <div class="tabs" style="margin-bottom:14px;">
+        <button type="button" class="ev-tab-btn active" id="ecTabBtn-basic">พื้นฐาน</button>
+        <button type="button" class="ev-tab-btn" id="ecTabBtn-fields">ข้อมูลที่ต้องกรอก</button>
+      </div>
+      <form id="editCatForm" style="text-align:left;">
+        <input type="hidden" id="editCatId" value="" />
+        <div class="ev-tab-panel active" id="ecTab-basic">
+          <div class="field-row">
+            <div class="field" style="flex:1;">
+              <label for="editCatNameInput">ชื่อประเภทงาน</label>
+              <input id="editCatNameInput" maxlength="100" />
+              <div class="hint" style="margin-top:4px;">แก้ชื่อแล้ว ชื่อในกำหนดส่งงานเดิมและไฟล์ที่ส่งแล้วของประเภทนี้เปลี่ยนตามทั้งหมด</div>
+            </div>
+            <input type="hidden" id="editCatColor" value="#3457d5" />
+          </div>
+          <div class="field">
+            <label style="display:flex; align-items:flex-start; gap:8px; font-weight:500; cursor:pointer;"><input type="checkbox" id="editCatSendPrefix" style="width:auto; margin-top:3px;" /><span><span style="display:block;">เติมคำว่า "ส่ง" นำหน้าชื่อในกำหนดส่งงาน</span><span class="hint" style="margin:0;">เช่น "ส่งแผนการจัดการเรียนรู้" — กำหนดส่งงานเดิมของประเภทนี้เปลี่ยนตามด้วย (ชื่อที่ขึ้นต้นด้วย "ส่ง" อยู่แล้วไม่เติมซ้ำ)</span></span></label>
+          </div>
+          <div class="field">
+            <label for="editCatTemplate">รูปแบบการ์ดที่ใช้แสดงผลงาน</label>
+            <select id="editCatTemplate"></select>
+            <div class="hint" style="margin-top:4px;">มีผลกับผลงานทุกชิ้นของทุกครูที่ส่งในประเภทงานนี้ทันทีที่บันทึก</div>
+          </div>
+          <!-- 1.93: วิธีส่งงาน 3 แบบ (เดิมเป็นช่องติ๊ก "ไม่ส่งผ่านระบบ") -->
+          <div class="field">
+            <label>วิธีส่งงานของประเภทนี้</label>
+            <div class="cat-mode" id="editCatSubMode">
+              <label class="cat-mode-opt"><input type="radio" name="editCatSubMode" value="system" checked /><span><b>ส่งผ่านระบบ (อัปโหลดไฟล์)</b><small>ครูกดปุ่ม "ส่งงาน" แนบไฟล์ — ขึ้นในเช็คลิสต์และสรุปการส่งงาน</small></span></label>
+              <label class="cat-mode-opt"><input type="radio" name="editCatSubMode" value="survey" /><span><b>ตอบแบบสำรวจ</b><small>ครูตอบคำถามแทนการแนบไฟล์ (ตั้งคำถามที่แท็บ "ข้อมูลที่ต้องกรอก" — เลือกได้ข้อเดียว / หลายข้อ / คะแนน 1–5 / ข้อความ) — ขึ้นในเช็คลิสต์และสรุปการส่งงาน เจ้าหน้าที่ดูสรุปผลและส่งออก Excel ได้ · ไม่ใช้พื้นที่ Google Drive</small></span></label>
+              <label class="cat-mode-opt"><input type="radio" name="editCatSubMode" value="notice" /><span><b>แจ้งเตือนอย่างเดียว</b><small>ไม่มีปุ่มส่งงาน ไม่มีการตรวจ — เป็นแค่การ์ดแจ้งเตือนในปฏิทิน/กำหนดการ</small></span></label>
+              <label class="cat-mode-opt"><input type="radio" name="editCatSubMode" value="check" /><span><b>แจ้งเตือน + เจ้าหน้าที่ตรวจรายคน</b><small>ครูส่งงานนอกระบบ (เช่น ส่งเล่มที่ห้องกลุ่มบริหารงาน) แล้วเจ้าหน้าที่กด "ตรวจแล้ว" ทีละคน — ขึ้นในเช็คลิสต์ของครูและนับในสรุปการส่งงาน · ตั้งให้ครูกด "แจ้งว่าส่งแล้ว" ได้ที่กำหนดการแต่ละรายการ</small></span></label>
+            </div>
+          </div>
+          <div class="field">
+            <label for="editCatRoomMode">งานตามห้อง</label>
+            <select id="editCatRoomMode">
+              <option value="0">ไม่ใช่ — ส่งรายคนตามปกติ</option>
+              <option value="1">สมุดโฮมรูม (ดึงบันทึกจากเว็บเช็คชื่อ ทำ PDF ให้)</option>
+              <option value="2">ส่งไฟล์รายห้อง (ครูที่ปรึกษาอัปโหลดไฟล์ของห้อง)</option>
+              <option value="3">ตรวจรายห้อง (ส่งนอกระบบ เจ้าหน้าที่ติ๊กว่าห้องไหนส่งแล้ว)</option>
+            </select>
+            <div class="hint" style="margin-top:4px;">ส่ง/ตรวจ 1 ครั้งต่อห้องต่อรอบ ครูที่ปรึกษาคนใดคนหนึ่งของห้องส่งได้ · เจ้าหน้าที่เห็นในสรุปการส่งงานว่าห้องไหนส่งแล้ว · ใช้รายชื่อห้องและครูที่ปรึกษาจากเว็บเช็คชื่อ (ต้องเชื่อมและผูกรายชื่อครูแล้ว) · งานตามห้องต้องเลือกวิธีส่งงานเป็น "ส่งผ่านระบบ"</div>
+          </div>
+          <div class="field">
+            <label for="editCatDepartment">กลุ่มบริหารงานที่ดูแล</label>
+            <select id="editCatDepartment"><option value="">ทุกกลุ่มบริหารงาน (ไม่ระบุ)</option></select>
+            <div class="hint" style="margin-top:4px;">ถ้าเลือกกลุ่มบริหารงาน เฉพาะเจ้าหน้าที่ของกลุ่มนั้นเท่านั้นที่จะเห็น/จัดการกำหนดการและสรุปการส่งงานของประเภทงานนี้</div>
+          </div>
+          <div class="field">
+            <label style="display:flex; align-items:flex-start; gap:8px; font-weight:500; cursor:pointer;">
+              <input type="checkbox" id="editCatHideFromPortfolio" style="width:auto; margin-top:3px;" />
+              <span><span style="display:block;">ไม่แสดงในหน้าแสดงผลงานครู (view.html)</span><span class="hint" style="margin:0;">ยังส่งงาน/เห็นในแดชบอร์ด/บันทึกข้อความ/สรุปการส่งงานได้ตามปกติ แค่ไม่ขึ้นหน้าแสดงผลงานสาธารณะ</span></span>
+            </label>
+          </div>
+        </div>
+        <div class="ev-tab-panel" id="ecTab-fields">
+          <div class="field">
+            <label>ข้อมูลที่ครูผู้ส่งต้องกรอกเพิ่มเติม (ถ้ามี)</label>
+            <div class="hint" style="margin-top:-2px; margin-bottom:8px;">กด "เพิ่มรายการ" แล้วตั้งชื่อหัวข้อเอง (สูงสุด 10 หัวข้อ) — ประเภทงานที่มีอยู่แล้ว ครูกด "แก้ไขข้อมูลที่กรอก" เพิ่มเองได้จากหน้าผลงานของฉัน</div>
+            <div id="editCatFieldsCheckboxes"></div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">บันทึก</button>
+          <button type="button" class="btn btn-ghost btn-close" id="editCatClose">ยกเลิก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ครอป/ปรับขนาดโลโก้แบบยาว (1.53.121026) — กรอบ 6:1 ผลลัพธ์ PNG 960×160 พื้นหลังโปร่งใส -->
+  <div class="modal-backdrop" id="logoCropModal" hidden>
+    <div class="modal-box modal-box-wide crop-box">
+      <button type="button" class="modal-close-x" id="logoCropCloseX" aria-label="ปิด">✕</button>
+      <div class="export-head">
+        <div class="export-head-ic"><i class="fa-solid fa-crop-simple" aria-hidden="true"></i></div>
+        <div><h3 id="logoCropTitle">จัด Banner ให้พอดีกรอบ</h3><p class="hint" id="logoCropInfo">รูปไม่ใช่อัตราส่วน 6:1</p></div>
+      </div>
+      <div class="crop-stage" id="logoCropStage"><canvas id="logoCropCanvas"></canvas></div>
+      <div class="crop-controls">
+        <i class="fa-solid fa-magnifying-glass-minus" aria-hidden="true"></i>
+        <input type="range" id="logoCropZoom" min="0" max="1000" value="0" aria-label="ซูม" />
+        <i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i>
+      </div>
+      <div class="crop-quick">
+        <button type="button" class="btn btn-ghost btn-sm" id="logoCropFit"><i class="fa-solid fa-expand"></i> ใช้ทั้งรูป (ไม่ตัด)</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="logoCropFill"><i class="fa-solid fa-maximize"></i> <span id="logoCropFillLabel">เต็มกรอบ 6:1 (ตัดบน-ล่าง)</span></button>
+        <label class="crop-bg" id="logoCropClearBgRow"><input type="checkbox" id="logoCropClearBg" /> ทำพื้นหลังสีขาวรอบรูปให้โปร่งใส</label>
+      </div>
+      <div class="crop-result">
+        <div class="crop-result-h"><span id="logoCropResultLabel">ตัวอย่างในแถบด้านบน (ขนาดจริง)</span> · ไฟล์ที่ได้ <b id="logoCropOutSize">—</b></div>
+        <div class="crop-login" id="logoCropLoginPreview" hidden><img id="logoCropOutLogin" alt="" /><div class="lhp-body"><span></span><span></span><span class="btnl"></span></div></div>
+        <div class="crop-topbar light"><i class="fa-solid fa-bars"></i><img id="logoCropOutLight" alt="" /><span class="sp"></span><i class="fa-solid fa-circle-user"></i></div>
+        <div class="crop-topbar dark"><i class="fa-solid fa-bars"></i><img id="logoCropOutDark" alt="" /><span class="sp"></span><i class="fa-solid fa-circle-user"></i></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="logoCropOk"><i class="fa-solid fa-check"></i> ใช้รูปนี้</button>
+        <button type="button" class="btn btn-ghost btn-close" id="logoCropCancel">ยกเลิก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/edit external link modal (เว็บไซต์โรงเรียน — ตั้งแต่ V11.9 · 1.52.121026 ออกแบบใหม่: ฟอร์มซ้าย + ตัวอย่างปุ่มจริงด้านขวา) -->
+  <div class="modal-backdrop" id="extLinkModal" hidden>
+    <div class="modal-box modal-box-wide extlink-box">
+      <button type="button" class="modal-close-x" id="extLinkModalCloseX" aria-label="ปิด">✕</button>
+      <div class="export-head">
+        <div class="export-head-ic"><i class="fa-solid fa-link" aria-hidden="true"></i></div>
+        <div><h3 id="extLinkModalTitle">เพิ่มปุ่มลิงก์เว็บไซต์โรงเรียน</h3><p class="hint">ปุ่มนี้จะแสดงในการ์ด "เว็บไซต์โรงเรียน" บนหน้าแรกของทุกบัญชีที่มีหน้าฮับ</p></div>
+      </div>
+      <div id="createExtLinkError" class="error-box" hidden></div>
+      <form id="extLinkForm" class="extlink-grid" style="text-align:left;">
+        <input type="hidden" id="extLinkEditId" value="" />
+        <div class="extlink-fields">
+          <div class="field">
+            <label for="extLinkName">ชื่อปุ่ม</label>
+            <input id="extLinkName" required maxlength="60" placeholder="เช่น ระบบ SGS" />
+          </div>
+          <div class="field">
+            <label for="extLinkUrl">ลิงก์ (URL)</label>
+            <input id="extLinkUrl" type="url" required placeholder="https://..." />
+          </div>
+          <div class="field">
+            <label for="extLinkColor">สีปุ่ม <span class="hint">(ใช้เมื่อไม่มีรูปภาพ)</span></label>
+            <div class="extlink-colors">
+              <input type="color" id="extLinkColor" value="#3457d5" title="เลือกสีเอง" />
+              <div class="extlink-swatches" id="extLinkSwatches"></div>
+            </div>
+          </div>
+          <div class="field">
+            <label>รูปภาพปุ่ม <span class="hint">(ไม่บังคับ)</span></label>
+            <div class="asset-picker">
+              <input type="file" id="extLinkImageFile" aria-label="เลือกรูปปุ่มลิงก์" accept="image/*" hidden />
+              <div class="asset-picker-btns">
+                <button type="button" class="btn btn-secondary" id="extLinkImagePickBtn"><i class="fas fa-image ui-icon" aria-hidden="true"></i> เลือกรูป</button>
+                <button class="btn btn-ghost" type="button" id="extLinkRemoveImageBtn" hidden><i class="fas fa-trash ui-icon" aria-hidden="true"></i> เอารูปออก</button>
+              </div>
+              <div class="asset-picker-name hint" id="extLinkImageName">ยังไม่ได้เลือกรูป — ใช้ปุ่มสี</div>
+            </div>
+          </div>
+        </div>
+        <div class="extlink-side">
+          <div class="extlink-preview-label">ตัวอย่างบนหน้าแรก</div>
+          <div class="extlink-preview ext-links-grid" id="extLinkPreview"></div>
+          <div class="extlink-specs">
+            <div><i class="fa-solid fa-panorama"></i> <b>รูปแนวนอน</b> 320 × 120 px (8:3) — เต็มปุ่ม 160 × 60</div>
+            <div><i class="fa-solid fa-square"></i> <b>รูปจัตุรัส</b> 256 × 256 px ขึ้นไป — ระบบตัดขอบมนให้อัตโนมัติ แสดงเป็นไอคอนคู่กับชื่อปุ่ม</div>
+            <div><i class="fa-solid fa-wand-magic-sparkles"></i> ไฟล์ใหญ่แค่ไหนก็ได้ ระบบย่อขนาดให้ก่อนบันทึก</div>
+          </div>
+        </div>
+        <div class="modal-actions extlink-actions">
+          <button type="submit" class="btn btn-primary" id="extLinkSubmitBtn">เพิ่มปุ่ม</button>
+          <button type="button" class="btn btn-ghost btn-close" id="extLinkModalClose">ยกเลิก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- เพิ่มกลุ่มบริหารงาน (ป็อปอัป — ตั้งแต่ 1.45.111026 เหมือนปุ่ม "เพิ่มประเภทงาน") -->
+  <div class="modal-backdrop super-admin-only" id="deptAddModal" hidden>
+    <div class="modal-box">
+      <button type="button" class="modal-close-x" id="deptAddCloseX" aria-label="ปิด">✕</button>
+      <h3>เพิ่มกลุ่มบริหารงาน</h3>
+      <div id="deptAddError" class="error-box" hidden></div>
+      <form id="deptAddForm" style="text-align:left;">
+        <div class="field">
+          <label for="deptNewName">ชื่อกลุ่มบริหารงาน</label>
+          <div class="group-prefix-input"><span class="group-prefix">กลุ่มบริหารงาน</span><input id="deptNewName" placeholder="เช่น วิชาการ, งบประมาณ, บุคคล, ทั่วไป" maxlength="60" /></div>
+          <div class="hint" style="margin-top:4px;">สร้างแล้วกด "จัดการสมาชิก" เพื่อเลือกครูที่สังกัดกลุ่ม แล้วติ๊กเจ้าหน้าที่ของกลุ่มได้</div>
+        </div>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary" id="deptAddBtn">เพิ่มกลุ่มบริหารงาน</button>
+          <button type="button" class="btn btn-ghost btn-close" id="deptAddCancel">ยกเลิก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- จัดการสมาชิกของกลุ่มบริหารงาน (ตั้งแต่ 1.41.111026) — Super Admin เท่านั้น (ดู adminSetDepartmentMembers) -->
+  <div class="modal-backdrop super-admin-only" id="groupMembersModal" hidden>
+    <div class="modal-box modal-box-wide">
+      <button type="button" class="modal-close-x" id="gmCloseX" aria-label="ปิด">✕</button>
+      <h3 id="gmTitle">จัดการสมาชิก</h3>
+      <p class="hint">ติ๊กคนที่สังกัดกลุ่มนี้ (1 คนสังกัดได้ 1 กลุ่ม — ถ้าติ๊กคนที่อยู่กลุ่มอื่น จะย้ายมากลุ่มนี้) แล้วกดบันทึก จากนั้นไปติ๊ก "เจ้าหน้าที่" ในการ์ดของกลุ่มได้ — เอาติ๊กออก = ไม่ระบุกลุ่ม (เจ้าหน้าที่ที่ถูกนำออกจะกลับเป็นครู)</p>
+      <div id="gmError" class="error-box" hidden></div>
+      <div class="field-row" style="align-items:flex-end;">
+        <div class="field" style="flex:2;"><label for="gmSearch">ค้นหาชื่อ</label><input type="search" id="gmSearch" placeholder="พิมพ์ชื่อ" /></div>
+        <div class="field" style="flex:1;"><label for="gmFilter">แสดง</label>
+          <select id="gmFilter"><option value="all">ทุกคน</option><option value="none">ยังไม่สังกัดกลุ่มใด</option><option value="in">เฉพาะที่เลือกไว้</option></select>
+        </div>
+      </div>
+      <div class="hint" id="gmCount" style="margin-bottom:6px;"></div>
+      <div id="gmList" class="gm-list"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="gmSave">บันทึกสมาชิก</button>
+        <button type="button" class="btn btn-ghost btn-close" id="gmCancel">ยกเลิก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- เปลี่ยนชื่อกลุ่มบริหารงาน (ตั้งแต่ 1.41.111026) — ระบบย้ายค่าที่อ้างชื่อเดิม (สมาชิก ประเภทงาน หัวเรื่องบันทึกข้อความ ไฟล์คำสั่ง ผู้ลงนาม) ให้ทั้งหมด -->
+  <div class="modal-backdrop super-admin-only" id="groupRenameModal" hidden>
+    <div class="modal-box">
+      <button type="button" class="modal-close-x" id="grpRenameCloseX" aria-label="ปิด">✕</button>
+      <h3>เปลี่ยนชื่อกลุ่มบริหารงาน</h3>
+      <p class="hint" id="grpRenameFrom"></p>
+      <div id="grpRenameError" class="error-box" hidden></div>
+      <form id="grpRenameForm" style="text-align:left;">
+        <div class="field">
+          <label for="grpRenameInput">ชื่อใหม่</label>
+          <div class="group-prefix-input"><span class="group-prefix">กลุ่มบริหารงาน</span><input id="grpRenameInput" maxlength="60" /></div>
+        </div>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">บันทึกชื่อใหม่</button>
+          <button type="button" class="btn btn-ghost btn-close" id="grpRenameCancel">ยกเลิก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit teacher position/subject-group modal (ตั้งแต่ 1.25.081026 — สำหรับพิมพ์บันทึกข้อความ) -->
+  <div class="modal-backdrop" id="teacherInfoModal" hidden>
+    <div class="modal-box">
+      <button type="button" class="modal-close-x" id="teacherInfoModalCloseX" aria-label="ปิด">✕</button>
+      <h3>ตำแหน่ง/กลุ่มสาระการเรียนรู้</h3>
+      <p class="hint" id="teacherInfoTargetName"></p>
+      <div id="teacherInfoModalError" class="error-box" hidden></div>
+      <form id="teacherInfoForm" style="text-align:left;">
+        <div class="field">
+          <label for="teacherInfoPosition">ตำแหน่ง</label>
+          <select id="teacherInfoPosition"></select>
+        </div>
+        <div class="field" id="teacherInfoSubjectGroupField">
+          <label for="teacherInfoSubjectGroup">กลุ่มสาระการเรียนรู้</label>
+          <select id="teacherInfoSubjectGroup"></select>
+        </div>
+        <!-- ตำแหน่งหัวหน้า (ตั้งแต่ 1.32.101026): แสดงในทำเนียบบุคลากร -->
+        <div class="field" id="teacherInfoHeadSubjectField">
+          <label style="display:flex; align-items:center; gap:8px; font-weight:500;">
+            <input type="checkbox" id="teacherInfoHeadSubject" style="width:auto;" />
+            หัวหน้ากลุ่มสาระการเรียนรู้ (ต้องเลือกกลุ่มสาระฯ ก่อน)
+          </label>
+        </div>
+        <div class="field" id="teacherInfoDepGroupsField" hidden><!-- 2.38.2: รองผู้อำนวยการดูแลกลุ่มบริหารงาน -->
+          <label style="font-weight:600">ดูแลกลุ่มบริหารงาน <span class="hint" style="font-weight:400">(เลือกได้หลายกลุ่ม · 1 กลุ่มมีรองฯ ได้คนเดียว)</span></label>
+          <div id="teacherInfoDepGroups" class="dep-grp"></div>
+          <p class="hint" style="margin:4px 0 0">ใช้เป็นผู้ลงนาม "รองผู้อำนวยการกลุ่มบริหารงาน…" ในบันทึกข้อความ · ใบลา (กลุ่มบุคคล) · ขอเวลาเรียน · ทำเนียบ</p>
+        </div>
+        <div class="field" id="teacherInfoHeadDeptField" hidden>
+          <label style="display:flex; align-items:center; gap:8px; font-weight:500;">
+            <input type="checkbox" id="teacherInfoHeadDept" style="width:auto;" />
+            หัวหน้ากลุ่มบริหารงาน (กลุ่มที่สังกัด)
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">บันทึก</button>
+          <button type="button" class="btn btn-ghost btn-close" id="teacherInfoCancel">ยกเลิก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="app-footer"></div>
+
+  <script src="assets/api.js?v=2.41.3.021226"></script>
+  <script src="assets/gallery.js?v=2.41.3.021226"></script>
+  <script src="assets/pages/settings.js?v=2.41.3.021226"></script>
+</body>
+</html>

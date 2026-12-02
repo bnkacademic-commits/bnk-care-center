@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<!-- 2.34.3: CSP — สคริปต์โหลดได้เฉพาะไฟล์ของเว็บเอง (กัน XSS) · ส่งข้อมูลได้เฉพาะ Worker / Google · ถ้าย้าย Worker ไปโดเมนอื่น ต้องเพิ่มใน connect-src -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://*.workers.dev https://script.google.com https://script.googleusercontent.com https://*.googleapis.com https://drive.google.com https://*.googleusercontent.com; frame-src 'self' blob: https://drive.google.com https://docs.google.com https://*.google.com; media-src 'self' blob: https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<!-- 1.80: PWA — ติดตั้งลงหน้าจอหลัก/คอมได้ (manifest + ไอคอน · sw.js ลงทะเบียนใน api.js) -->
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#0b6fcc" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2.04.1" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2.04.1" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="BNK Academic Hub" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<script src="assets/pages/common-ac11be51.js?v=2.41.3.021226"></script>
+<title>คลังคำสั่ง — BNKAcademicHub</title>
+<!-- 2.31.1: เว็บย่อตอนส่งลิงก์ (LINE / Facebook) -->
+<meta name="description" content="ระบบงานวิชาการสำหรับครู — วิชาการ · ส่งงาน · คำสั่ง · โรงเรียนบุ่งคล้านคร" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="BNKAcademicHub" />
+<meta property="og:title" content="คลังคำสั่ง — BNKAcademicHub" />
+<meta property="og:description" content="ระบบงานวิชาการสำหรับครู — วิชาการ · ส่งงาน · คำสั่ง · โรงเรียนบุ่งคล้านคร" />
+<meta property="og:url" content="https://bnkacademic-commits.github.io/bnk-academic-hub-web/orders.html" />
+<meta property="og:image" content="https://bnkacademic-commits.github.io/bnk-academic-hub-web/assets/og.jpg?v=2.31.1" />
+<meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="stylesheet" href="assets/fontawesome/css/fontawesome.min.css" />
+<link rel="stylesheet" href="assets/fontawesome/css/solid.min.css" />
+<link rel="stylesheet" href="assets/style.css?v=2.41.3.021226" />
+<!-- 1.56: ธีมสีจากค่าที่จำไว้ (ใส่หลัง style.css ให้ทับค่าเริ่มต้น) — ดู applyThemeColor ใน api.js -->
+<script src="assets/pages/common-2ec322a4.js?v=2.41.3.021226"></script>
+</head>
+<body>
+  <!-- คลังคำสั่ง (ตั้งแต่ 1.43.111026 — เดิม "ไฟล์คำสั่ง" ของ 1.41): ทุกบัญชีที่ล็อกอินดู/พรีวิว/เพิ่มคำสั่งได้ · แก้ไข/ลบได้เฉพาะเจ้าของ · PDF เท่านั้น
+       ไฟล์ใน Drive: คลังคำสั่ง / กลุ่มบริหารงาน<ชื่อ> / ปีการศึกษา <ปี> / ภาคเรียนที่ <x> ตั้งชื่อเป็น "<เลขที่-ปี> <ชื่อคำสั่ง> ภาคเรียนที่ <x> ปีการศึกษา <ปี>.pdf" -->
+  <div id="app-topbar"></div>
+  <div class="container">
+    <div class="page-header orders-header">
+      <div>
+        <h1>คลังคำสั่ง</h1>
+        <p id="ordSubtitle">คลังคำสั่งของโรงเรียน</p>
+      </div>
+      <div class="ord-head-btns">
+        <button type="button" class="btn page-refresh-btn" id="ordRefreshBtn" title="รีเฟรชข้อมูล" aria-label="รีเฟรชข้อมูล"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i></button>
+        <button type="button" class="btn btn-primary" id="ordAddBtn" hidden><i class="fa-solid fa-plus"></i> เพิ่มคำสั่ง</button>
+      </div>
+    </div>
+    <!-- 1.79: แถบตัวกรองมาตรฐาน (ค้นหา → ปีการศึกษา → ภาคเรียน → กลุ่ม → ทั้งหมด/ของฉัน) -->
+    <div class="flt" id="ordFlt">
+      <input type="search" class="flt-q" id="ordSearch" placeholder="ค้นหาคำสั่ง (ชื่อ เลขที่ ผู้รับผิดชอบ)" aria-label="ค้นหา" />
+      <button type="button" class="flt-toggle" aria-haspopup="dialog"><i class="fa-solid fa-sliders" aria-hidden="true"></i> ตัวกรอง <span class="flt-n" hidden></span></button>
+      <div class="flt-backdrop"></div>
+      <div class="flt-panel" role="group" aria-label="ตัวกรอง">
+        <div class="flt-head"><span><i class="fa-solid fa-sliders" aria-hidden="true"></i> ตัวกรอง</span><button type="button" class="modal-close-x flt-x" aria-label="ปิด">✕</button></div>
+        <label class="flt-f"><span>ปีการศึกษา</span><select id="ordYear" aria-label="ปีการศึกษา"></select></label>
+        <label class="flt-f"><span>ภาคเรียน</span><select id="ordSem" aria-label="ภาคเรียน"><option value="">ทุกภาคเรียน</option><option value="1">ภาคเรียนที่ 1</option><option value="2">ภาคเรียนที่ 2</option><option value="summer">ภาคฤดูร้อน</option></select></label>
+        <label class="flt-f"><span>กลุ่ม</span><select id="ordSubject" aria-label="กลุ่มบริหารงาน / กลุ่มสาระการเรียนรู้"></select></label>
+        <label class="flt-f"><span>แสดง</span><select id="ordMine" aria-label="แสดง"><option value="">ทั้งหมด</option><option value="mine">ที่ฉันเพิ่ม</option><option value="resp">ที่ฉันรับผิดชอบ</option></select></label>
+        <div class="flt-acts"><button type="button" class="btn btn-close flt-clear" hidden><i class="fa-solid fa-xmark" aria-hidden="true"></i> ล้างตัวกรอง</button><button type="button" class="btn btn-success flt-done">แสดงผล</button></div>
+      </div>
+    </div>
+    <div class="flt-chips" id="ordFltChips"></div>
+    <div class="flt-meta"><span class="flt-count" id="ordFltCount"></span><span class="year-scope-hint" id="ordYearHint" hidden></span></div>
+    <div id="ordRoot"><div class="loading">กำลังโหลด...</div></div>
+  </div>
+
+  <!-- เพิ่ม/แก้ไขคำสั่ง -->
+  <div class="modal-backdrop" id="ordModal" hidden>
+    <div class="modal-box modal-box-wide">
+      <button type="button" class="modal-close-x" id="ordCloseX" aria-label="ปิด">✕</button>
+      <h3 id="ordModalTitle">เพิ่มคำสั่ง</h3>
+      <div id="ordError" class="error-box" hidden></div>
+      <form id="ordForm" style="text-align:left;" novalidate>
+        <div class="field" id="ordFileWrap">
+          <label>ไฟล์คำสั่ง (PDF เท่านั้น สูงสุด 10 ไฟล์ ไม่เกิน <span data-upmax>25MB</span> ต่อไฟล์)</label>
+          <!-- 1.44.111026: ช่องเลือกไฟล์แบบเดียวกับตอนครูส่งผลงาน (ลากไฟล์มาวาง หรือกดเพื่อเลือก) · 1.51.121026: เลือกได้หลายไฟล์ -->
+          <div class="dropzone" id="ordDropzone" tabindex="0">
+            <div><i class="fas fa-paperclip ui-icon" aria-hidden="true"></i> ลากไฟล์ PDF มาวางที่นี่ หรือกดเพื่อเลือกไฟล์ (เลือกได้หลายไฟล์)</div>
+            <input id="ordFile" type="file" accept="application/pdf,.pdf" multiple hidden />
+          </div>
+          <div id="ordFileChip"></div>
+        </div>
+        <div class="field">
+          <label for="ordTitle">ชื่อคำสั่ง</label>
+          <input id="ordTitle" maxlength="300" placeholder="เช่น แต่งตั้งคณะกรรมการดำเนินงานกีฬาสี" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="ordNoNum">เลขที่คำสั่ง (ถ้ามี)</label>
+            <div class="ord-no-row">
+              <input id="ordNoNum" maxlength="20" inputmode="numeric" placeholder="123" aria-label="เลขที่คำสั่ง" />
+              <span class="ord-no-slash">/</span>
+              <input id="ordNoYear" maxlength="4" inputmode="numeric" placeholder="2569" aria-label="ปี พ.ศ. ของเลขที่คำสั่ง" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="ordDate">วันที่จัดทำคำสั่ง</label>
+            <input id="ordDate" type="date" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="ordAcYear">ปีการศึกษา</label>
+            <select id="ordAcYear" aria-label="ปีการศึกษา"></select>
+          </div>
+          <div class="field">
+            <label for="ordFSem">ภาคเรียน</label>
+            <select id="ordFSem"></select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="ordActStart">กิจกรรมเริ่มวันที่ (ถ้ามี)</label>
+            <input id="ordActStart" type="date" />
+          </div>
+          <div class="field">
+            <label for="ordActEnd">ถึงวันที่ (เว้นว่าง = วันเดียว)</label>
+            <input id="ordActEnd" type="date" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="ordDeptSel">กลุ่มบริหารงาน</label>
+            <select id="ordDeptSel"></select>
+          </div>
+          <div class="field">
+            <label for="ordSubjectSel">กลุ่มสาระการเรียนรู้ (ถ้ามี)</label>
+            <select id="ordSubjectSel"></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="ordRespSearch">ผู้รับผิดชอบ (เลือกได้หลายคน)</label>
+          <div class="resp-chips" id="ordRespChips"></div>
+          <input type="search" id="ordRespSearch" placeholder="พิมพ์ชื่อเพื่อค้นหา" autocomplete="off" />
+          <div class="resp-list" id="ordRespList"></div>
+        </div>
+        <div class="hint ord-drive-name" id="ordDriveName"></div>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary" id="ordSaveBtn">บันทึก</button>
+          <button type="button" class="btn btn-ghost btn-close" id="ordCancel">ยกเลิก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- เพิ่มไฟล์ในคำสั่งที่มีอยู่ (1.51.121026) -->
+  <div class="modal-backdrop" id="ordFilesModal" hidden>
+    <div class="modal-box modal-box-wide">
+      <button type="button" class="modal-close-x" id="ordFilesCloseX" aria-label="ปิด">✕</button>
+      <h3>เพิ่มไฟล์ในคำสั่ง</h3>
+      <p class="hint" id="ordFilesFor" style="margin-top:-6px;"></p>
+      <div id="ordFilesError" class="error-box" hidden></div>
+      <div style="text-align:left;">
+        <div class="dropzone" id="ordFilesDrop" tabindex="0">
+          <div><i class="fas fa-paperclip ui-icon" aria-hidden="true"></i> ลากไฟล์ PDF มาวางที่นี่ หรือกดเพื่อเลือกไฟล์</div>
+          <input id="ordFilesInput" type="file" accept="application/pdf,.pdf" multiple hidden />
+        </div>
+        <div id="ordFilesChips"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="ordFilesSave">อัปโหลด</button>
+        <button type="button" class="btn btn-ghost btn-close" id="ordFilesCancel">ยกเลิก</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-footer"></div>
+  <script src="assets/api.js?v=2.41.3.021226"></script>
+  <script src="assets/pages/orders.js?v=2.41.3.021226"></script>
+</body>
+</html>

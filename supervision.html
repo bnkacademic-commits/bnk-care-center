@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<!-- 2.34.3: CSP — สคริปต์โหลดได้เฉพาะไฟล์ของเว็บเอง (กัน XSS) · ส่งข้อมูลได้เฉพาะ Worker / Google · ถ้าย้าย Worker ไปโดเมนอื่น ต้องเพิ่มใน connect-src -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://*.workers.dev https://script.google.com https://script.googleusercontent.com https://*.googleapis.com https://drive.google.com https://*.googleusercontent.com; frame-src 'self' blob: https://drive.google.com https://docs.google.com https://*.google.com; media-src 'self' blob: https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#0b6fcc" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2.04.1" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2.04.1" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="BNK Academic Hub" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<script src="assets/pages/common-ac11be51.js?v=2.41.3.021226"></script>
+<title>นิเทศการสอน — BNKAcademicHub</title>
+<!-- 2.31.1: เว็บย่อตอนส่งลิงก์ (LINE / Facebook) -->
+<meta name="description" content="ระบบงานวิชาการสำหรับครู — วิชาการ · ส่งงาน · คำสั่ง · โรงเรียนบุ่งคล้านคร" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="BNKAcademicHub" />
+<meta property="og:title" content="นิเทศการสอน — BNKAcademicHub" />
+<meta property="og:description" content="ระบบงานวิชาการสำหรับครู — วิชาการ · ส่งงาน · คำสั่ง · โรงเรียนบุ่งคล้านคร" />
+<meta property="og:url" content="https://bnkacademic-commits.github.io/bnk-academic-hub-web/supervision.html" />
+<meta property="og:image" content="https://bnkacademic-commits.github.io/bnk-academic-hub-web/assets/og.jpg?v=2.31.1" />
+<meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="stylesheet" href="assets/fontawesome/css/fontawesome.min.css" />
+<link rel="stylesheet" href="assets/fontawesome/css/solid.min.css" />
+<link rel="stylesheet" href="assets/style.css?v=2.41.3.021226" />
+<link rel="stylesheet" href="assets/supervision.css?v=2.41.3.021226" />
+<script src="assets/pages/common-2ec322a4.js?v=2.41.3.021226"></script>
+</head>
+<body>
+  <div id="app-topbar"></div>
+  <!-- 1.98 · 1.98.1: นิเทศการสอน — ครูเลือกคาบ (วันในสัปดาห์ + คาบ) · ผู้จัดการงานนิเทศลงวันในปฏิทิน · ผู้นิเทศทำแบบประเมิน -->
+  <div class="container">
+    <div class="page-header">
+      <div>
+        <h1><i class="fa-solid fa-chalkboard-user ui-icon" style="color:var(--primary)" aria-hidden="true"></i> นิเทศการสอน</h1>
+        <p id="spIntro">เลือกคาบรับการนิเทศ · ดูวันนิเทศ · ทำแบบประเมิน</p>
+      </div>
+      <div class="sp-roundpick" id="spRoundPick" hidden><label for="spRoundSel">รอบนิเทศ</label><select id="spRoundSel"></select></div>
+    </div>
+    <div class="sp-tabs" id="spTabs" role="tablist"></div>
+    <div id="spBody"><div class="loading">กำลังโหลด...</div></div>
+  </div>
+
+  <!-- เลือกผู้นิเทศ / เปลี่ยนคาบแทนครู / ดูผลประเมิน (ใช้ป็อปอัปเดียว) -->
+  <div class="modal-backdrop" id="spModal" hidden>
+    <div class="modal-box modal-box-wide sp-modal-box">
+      <button type="button" class="modal-close-x" data-sp-close aria-label="ปิด">✕</button>
+      <h3 id="spModalTitle"></h3>
+      <div id="spModalBody" style="text-align:left"></div>
+      <div class="modal-actions" id="spModalActions"></div>
+    </div>
+  </div>
+  <input type="file" id="spPlanFile" hidden />
+  <div id="app-footer"></div>
+  <script src="assets/api.js?v=2.41.3.021226"></script>
+  <script src="assets/pages/supervision.js?v=2.41.3.021226"></script>
+</body>
+</html>

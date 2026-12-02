@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<!-- 2.34.3: CSP — สคริปต์โหลดได้เฉพาะไฟล์ของเว็บเอง (กัน XSS) · ส่งข้อมูลได้เฉพาะ Worker / Google · ถ้าย้าย Worker ไปโดเมนอื่น ต้องเพิ่มใน connect-src -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://*.workers.dev https://script.google.com https://script.googleusercontent.com https://*.googleapis.com https://drive.google.com https://*.googleusercontent.com; frame-src 'self' blob: https://drive.google.com https://docs.google.com https://*.google.com; media-src 'self' blob: https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<!-- 1.80: PWA — ติดตั้งลงหน้าจอหลัก/คอมได้ (manifest + ไอคอน · sw.js ลงทะเบียนใน api.js) -->
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#0b6fcc" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2.04.1" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2.04.1" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="BNK Academic Hub" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<!-- หน้าแสดงผลงานสาธารณะ (view.html) บังคับให้เป็นโหมดสว่างเสมอ (ตั้งแต่ V9.9) — ไม่มีสคริปต์อ่านค่าธีมจาก localStorage เหมือนหน้าอื่น จึงไม่มีทาง set data-theme="dark" ได้เลย ไม่ว่าคนที่กดเข้ามาจะเคยเปิดโหมดมืดไว้ในเบราว์เซอร์เครื่องนั้นหรือไม่ก็ตาม -->
+<title>ผลงาน — BNKAcademicHub</title>
+<!-- 2.31.1: เว็บย่อตอนส่งลิงก์ (LINE / Facebook) -->
+<meta name="description" content="ระบบงานวิชาการสำหรับครู — วิชาการ · ส่งงาน · คำสั่ง · โรงเรียนบุ่งคล้านคร" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="BNKAcademicHub" />
+<meta property="og:title" content="ผลงาน — BNKAcademicHub" />
+<meta property="og:description" content="ระบบงานวิชาการสำหรับครู — วิชาการ · ส่งงาน · คำสั่ง · โรงเรียนบุ่งคล้านคร" />
+<meta property="og:url" content="https://bnkacademic-commits.github.io/bnk-academic-hub-web/view.html" />
+<meta property="og:image" content="https://bnkacademic-commits.github.io/bnk-academic-hub-web/assets/og.jpg?v=2.31.1" />
+<meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<!-- Tailwind CDN ที่เคยฝังไว้ตรงนี้ถูกเอาออกแล้ว (ตั้งแต่ V11.8.3) — สาเหตุที่แท้จริงของปัญหาช่องกรอกข้อมูล "ชิดขอบซ้าย"
+     ที่ผู้ใช้แจ้งซ้ำหลายรอบ ยืนยันด้วยเครื่องคอมที่เพิ่งซื้อใหม่ไม่เคยตั้งค่าอะไรก็ยังเป็น + คอนโซล DevTools แสดง
+     getComputedStyle(...).paddingLeft = "0px" จริง ทั้งที่ style.css ที่เซิร์ฟเวอร์ส่งออกมาตรงกับซอร์สทุกตัวอักษร:
+     สคริปต์ Tailwind CDN ตัวนี้เดิมใส่ไว้แค่ช่วงออกแบบเพื่ออ้างอิงโทนสีเท่านั้น (ไม่มี class ของ Tailwind ใช้งานจริงในเว็บเลย
+     สักจุด — เช็คแล้วทั้ง 5 หน้า) แต่ตัว CDN สร้าง Preflight (CSS reset มาตรฐานของ Tailwind ที่ตั้ง padding/border ของ
+     input ทุกตัวเป็น 0 เพื่อ "ล้างค่า default ของเบราว์เซอร์") แล้วแทรกสไตล์ของตัวเองเข้า <head> ทีหลัง (browser ประมวลผล
+     script แบบ async หลังโหลดเน็ตเวิร์กเสร็จ) ทำให้ชนะลำดับ cascade ทับ padding: 10px 28px ที่ style.css ของเราตั้งไว้
+     โดยไม่มีทางแก้จากฝั่ง style.css เองเลย (เพราะ specificity เท่ากัน ผู้มาทีหลังชนะ) — เกิดเฉพาะตอนเน็ตเวิร์กโหลด CDN
+     สำเร็จเท่านั้น (อธิบายได้ว่าทำไมตอนแรกผมทดสอบในเครื่องแล้วไม่เจอปัญหา เพราะเครื่องทดสอบบล็อกการเรียก CDN ภายนอกไว้)
+     ลบสคริปต์นี้ทิ้งเลยปลอดภัย 100% เพราะไม่มีอะไรในเว็บพึ่งพา class ของ Tailwind อยู่จริง -->
+<!-- Font Awesome ฝังไฟล์ไว้ในเว็บเอง (ไม่พึ่ง CDN ภายนอก ตามแนวทางเดิมของโปรเจกต์ เหมือนฟอนต์ Sarabun) -->
+<link rel="stylesheet" href="assets/fontawesome/css/fontawesome.min.css" />
+<link rel="stylesheet" href="assets/fontawesome/css/solid.min.css" />
+<link rel="stylesheet" href="assets/style.css?v=2.41.3.021226" />
+<!-- 1.56: ธีมสีจากค่าที่จำไว้ (ใส่หลัง style.css ให้ทับค่าเริ่มต้น) — ดู applyThemeColor ใน api.js -->
+<script src="assets/pages/common-2ec322a4.js?v=2.41.3.021226"></script>
+</head>
+<body>
+  <div class="topbar">
+    <button class="brand js-home-btn" type="button" tabindex="-1" style="cursor:default;"><span class="js-brand-logo"><span class="logo-dot"></span></span> <span class="js-site-name">BNKAcademicHub</span></button>
+    <div class="user-info"><span>หน้าแสดงผลงาน (สาธารณะ)</span></div>
+  </div>
+
+  <div id="publicHeader" class="public-header" hidden>
+    <div class="avatar" id="publicAvatar"></div>
+    <h1 id="teacherName">-</h1>
+    <div class="status-note" id="statusNote"></div>
+  </div>
+
+  <!-- ตัวกรองภาคเรียน/ปีการศึกษา + ช่องค้นหา + ปุ่มรีเฟรช (ตั้งแต่ V12.0) — ค่าเริ่มต้นของภาคเรียน/ปีคือค่าที่ Super Admin ตั้งไว้ (หรือคำนวณจากเวลาจริงถ้ายังไม่ตั้ง)
+       ปุ่มรีเฟรชจะดึงข้อมูลผลงานใหม่ทั้งหมด + รีเซ็ตตัวกรองกลับไปที่ภาคเรียน/ปี "ปัจจุบันจริงตามเวลา" เสมอ (ไม่ใช้ค่าที่แอดมินตั้งเอง)
+       1.71: กว้างขึ้น (1080px) — ประเภทงานเป็นกล่องเรียง 2 คอลัมน์บนจอใหญ่ / 1 คอลัมน์บนมือถือ · เกียรติบัตรเป็นกล่องหนึ่งในตาราง -->
+  <div class="container-narrow view-wide">
+    <div id="viewFilterBar" class="card view-filter" hidden>
+      <select id="viewFilterYear"></select>
+      <select id="viewFilterSemester">
+        <option value="">ทุกภาคเรียน</option>
+        <option value="1">ภาคเรียนที่ 1</option>
+        <option value="2">ภาคเรียนที่ 2</option>
+        <option value="summer">ภาคฤดูร้อน</option>
+      </select>
+      <input type="search" id="viewSearchInput" placeholder="ค้นหาชื่อผลงาน..." />
+      <button type="button" class="btn btn-secondary btn-sm" id="viewRefreshBtn" title="รีเฟรชข้อมูล + กลับไปภาคเรียน/ปีปัจจุบันจริงตามเวลา"><i class="fas fa-rotate ui-icon" aria-hidden="true"></i> รีเฟรช</button>
+    </div>
+    <div id="content"><div class="loading">กำลังโหลดข้อมูล</div></div>
+  </div>
+
+  <div id="app-footer"></div>
+
+  <script src="assets/api.js?v=2.41.3.021226"></script>
+  <script src="assets/pages/view.js?v=2.41.3.021226"></script>
+</body>
+</html>

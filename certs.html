@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<!-- 2.34.3: CSP — สคริปต์โหลดได้เฉพาะไฟล์ของเว็บเอง (กัน XSS) · ส่งข้อมูลได้เฉพาะ Worker / Google · ถ้าย้าย Worker ไปโดเมนอื่น ต้องเพิ่มใน connect-src -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://*.workers.dev https://script.google.com https://script.googleusercontent.com https://*.googleapis.com https://drive.google.com https://*.googleusercontent.com; frame-src 'self' blob: https://drive.google.com https://docs.google.com https://*.google.com; media-src 'self' blob: https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<!-- 1.80: PWA — ติดตั้งลงหน้าจอหลัก/คอมได้ (manifest + ไอคอน · sw.js ลงทะเบียนใน api.js) -->
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#0b6fcc" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2.04.1" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2.04.1" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="BNK Academic Hub" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<script src="assets/pages/common-ac11be51.js?v=2.41.3.021226"></script>
+<title>คลังเกียรติบัตร — BNKAcademicHub</title>
+<!-- 2.31.1: เว็บย่อตอนส่งลิงก์ (LINE / Facebook) -->
+<meta name="description" content="ระบบงานวิชาการสำหรับครู — วิชาการ · ส่งงาน · คำสั่ง · โรงเรียนบุ่งคล้านคร" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="BNKAcademicHub" />
+<meta property="og:title" content="คลังเกียรติบัตร — BNKAcademicHub" />
+<meta property="og:description" content="ระบบงานวิชาการสำหรับครู — วิชาการ · ส่งงาน · คำสั่ง · โรงเรียนบุ่งคล้านคร" />
+<meta property="og:url" content="https://bnkacademic-commits.github.io/bnk-academic-hub-web/certs.html" />
+<meta property="og:image" content="https://bnkacademic-commits.github.io/bnk-academic-hub-web/assets/og.jpg?v=2.31.1" />
+<meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="stylesheet" href="assets/fontawesome/css/fontawesome.min.css" />
+<link rel="stylesheet" href="assets/fontawesome/css/solid.min.css" />
+<link rel="stylesheet" href="assets/style.css?v=2.41.3.021226" />
+<!-- 1.56: ธีมสีจากค่าที่จำไว้ (ใส่หลัง style.css ให้ทับค่าเริ่มต้น) — ดู applyThemeColor ใน api.js -->
+<script src="assets/pages/common-2ec322a4.js?v=2.41.3.021226"></script>
+</head>
+<body>
+  <!-- คลังเกียรติบัตร (1.59, ปรับเป็นรายใบใน 1.60): 2 แท็บ ภายใน/ภายนอก · ปุ่มเพิ่มแยกภายใน (รันเลขที่ + จองเลขก่อนอัปไฟล์ได้) / ภายนอก (ต้องมีไฟล์ครบ)
+       1 ชุด = 1 กิจกรรม มีได้หลายรายการแข่งขัน (แต่ละรายการมีรางวัล + ผู้ได้รับ) · 1 คน = 1 ไฟล์ · แชร์ลิงก์หน้าค้นหาสาธารณะ certificate.html
+       ทุกบัญชีดูได้ · ครู/เจ้าหน้าที่เพิ่มได้ · แก้ไข/ลบ: เจ้าของ + เจ้าหน้าที่ — ดู worker/src/handlers/certs.js -->
+  <div id="app-topbar"></div>
+  <div class="container">
+    <div class="page-header orders-header">
+      <div>
+        <h1><i class="fa-solid fa-award cert-h-ic" aria-hidden="true"></i> คลังเกียรติบัตร</h1>
+        <p id="certSubtitle">เกียรติบัตรของครู นักเรียน และโรงเรียน</p>
+      </div>
+      <!-- 1.70: ปุ่มแชร์สูงเท่าปุ่มเพิ่ม 2 ปุ่ม (ไอคอนบน) · ปุ่มเพิ่มเล็ก "+ ภายใน" / "+ ภายนอก" ซ้อนบน-ล่าง (สีส้ม/เขียวตายตัว) · ปุ่มรีเฟรชย้ายไปแถวแท็บ -->
+      <div class="cert-head-btns">
+        <button type="button" class="btn cert-share-btn" id="certShareAllBtn"><i class="fa-solid fa-share-nodes"></i><span>แชร์หน้าค้นหา</span></button>
+        <div class="cert-add-stack">
+          <button type="button" class="btn cert-hbtn int" id="certAddIntBtn" hidden aria-label="เพิ่มเกียรติบัตรภายใน" title="เพิ่มเกียรติบัตรภายใน · รันเลขที่ให้อัตโนมัติ · จองเลขได้ก่อน"><i class="fa-solid fa-plus"></i> ภายใน</button>
+          <button type="button" class="btn cert-hbtn ext" id="certAddExtBtn" hidden aria-label="เพิ่มเกียรติบัตรภายนอก" title="เพิ่มเกียรติบัตรภายนอก · แนบไฟล์ให้ครบทุกคน"><i class="fa-solid fa-plus"></i> ภายนอก</button>
+        </div>
+      </div>
+    </div>
+    <div class="cert-alert" id="certPendingAlert" hidden></div>
+    <div class="cert-tabs-row">
+    <div class="cert-tabs" role="tablist" id="certTabs">
+      <button type="button" role="tab" data-scope="internal"><i class="fa-solid fa-school"></i> ภายใน<span class="ct-long">โรงเรียน</span> <b class="n" id="certCntInternal">0</b></button>
+      <button type="button" role="tab" data-scope="external"><i class="fa-solid fa-earth-asia"></i> ภายนอก<span class="ct-long">โรงเรียน</span> <b class="n" id="certCntExternal">0</b></button>
+      <button type="button" role="tab" data-scope="register"><i class="fa-solid fa-book"></i> ทะเบียน<span class="ct-long">เกียรติบัตร</span></button>
+    </div>
+      <button type="button" class="btn page-refresh-btn" id="certRefreshBtn" title="รีเฟรชข้อมูล" aria-label="รีเฟรชข้อมูล"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i></button>
+    </div>
+    <div class="cert-toolbar">
+      <div class="cert-kind-seg" role="group" aria-label="ประเภทเกียรติบัตร" id="certKindSeg">
+        <button type="button" data-kind="" class="on">ทั้งหมด</button><button type="button" data-kind="teacher">ครู</button><button type="button" data-kind="student">นักเรียน</button><button type="button" data-kind="school">โรงเรียน</button>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm cert-merge-btn" id="certMergeBtn" hidden title="รวมชื่อกิจกรรม/หน่วยงาน/ระดับรางวัลที่พิมพ์ต่างกันให้เป็นชื่อเดียว"><i class="fa-solid fa-code-merge"></i> จัดการชื่อ</button>
+    </div>
+    <!-- 1.79: แถบตัวกรองมาตรฐาน (ค้นหา → ปีการศึกษา → ภาคเรียน → กิจกรรม → ทั้งหมด/ของฉัน) -->
+    <div class="flt" id="certFlt">
+      <input type="search" class="flt-q" id="certSearch" placeholder="ค้นหาชื่อกิจกรรม / ผู้ได้รับ / เลขที่ / รางวัล" aria-label="ค้นหา" />
+      <button type="button" class="flt-toggle" aria-haspopup="dialog"><i class="fa-solid fa-sliders" aria-hidden="true"></i> ตัวกรอง <span class="flt-n" hidden></span></button>
+      <div class="flt-backdrop"></div>
+      <div class="flt-panel" role="group" aria-label="ตัวกรอง">
+        <div class="flt-head"><span><i class="fa-solid fa-sliders" aria-hidden="true"></i> ตัวกรอง</span><button type="button" class="modal-close-x flt-x" aria-label="ปิด">✕</button></div>
+        <label class="flt-f"><span>ปีการศึกษา</span><select id="certYear" aria-label="ปีการศึกษา"></select></label>
+        <label class="flt-f"><span>ภาคเรียน</span><select id="certSem" aria-label="ภาคเรียน"></select></label>
+        <label class="flt-f"><span>กิจกรรม</span><select id="certActivity" aria-label="กิจกรรม"></select></label>
+        <label class="flt-f"><span>แสดง</span><select id="certMine" aria-label="แสดง"><option value="">ทั้งหมด</option><option value="mine">ที่ฉันเพิ่ม</option><option value="recv">ที่ฉันได้รับ</option><option value="pending">ยังไม่ครบ (ไฟล์/ชื่อ)</option><option value="cancelled">ที่ยกเลิกแล้ว</option></select></label>
+        <div class="flt-acts"><button type="button" class="btn btn-close flt-clear" hidden><i class="fa-solid fa-xmark" aria-hidden="true"></i> ล้างตัวกรอง</button><button type="button" class="btn btn-success flt-done">แสดงผล</button></div>
+      </div>
+    </div>
+    <div class="flt-chips" id="certFltChips"></div>
+    <div class="flt-meta"><span class="flt-count" id="certFltCount"></span><span class="year-scope-hint" id="certYearHint" hidden></span></div>
+    <div id="certRoot"><div class="loading">กำลังโหลด...</div></div>
+    <!-- 1.87: ทะเบียนเกียรติบัตร (ภายในเท่านั้น) — ทุกเลขเรียงตามเลขที่ · ดาวน์โหลด PDF / Excel · พิมพ์ -->
+    <div id="certReg" class="cert-reg" hidden>
+      <div class="rg-bar">
+        <select id="rgKey" aria-label="ปีของเลขที่"></select>
+        <select id="rgKind" aria-label="ประเภทผู้รับ"><option value="">ผู้รับทุกประเภท</option><option value="teacher">ครู</option><option value="student">นักเรียน</option><option value="school">โรงเรียน</option></select>
+        <label class="rg-chk"><input type="checkbox" id="rgShowCancel" checked /> แสดงเลขที่ยกเลิก</label>
+        <input type="search" id="rgQ" placeholder="ค้นหาชื่อ / เลขที่ / กิจกรรม" aria-label="ค้นหาในทะเบียน" />
+        <div class="rg-btns">
+          <button type="button" class="btn btn-secondary btn-sm" id="rgPdf"><i class="fa-solid fa-file-pdf" style="color:#dc2626" aria-hidden="true"></i> PDF</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="rgXlsx"><i class="fa-solid fa-file-excel" style="color:#16a34a" aria-hidden="true"></i> Excel</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="rgPrint" title="พิมพ์ หรือเลือก &quot;บันทึกเป็น PDF&quot; ได้ไฟล์ที่ค้นหาข้อความได้"><i class="fa-solid fa-print" aria-hidden="true"></i> พิมพ์</button>
+        </div>
+      </div>
+      <div class="rg-sum" id="rgSum"></div>
+      <div class="rg-wrap" id="rgWrap"><div class="loading">กำลังโหลด...</div></div>
+    </div>
+  </div>
+
+  <!-- เพิ่ม/แก้ไขเกียรติบัตร (ภายใน/ภายนอก ใช้ป็อปอัปเดียวกัน) -->
+  <div class="modal-backdrop" id="certModal" hidden>
+    <div class="modal-box modal-box-wide cert-modal">
+      <button type="button" class="modal-close-x" id="certCloseX" aria-label="ปิด">✕</button>
+      <h3 id="certModalTitle"></h3>
+      <p class="hint" id="certModalSub" style="margin-top:-6px;"></p>
+      <div id="certError" class="error-box" hidden></div>
+      <form id="certForm" style="text-align:left;" novalidate autocomplete="off">
+        <div class="field-row cert-row3">
+          <div class="field"><label for="certFSem">ภาคเรียน</label><select id="certFSem"></select></div>
+          <div class="field"><label for="certFYear">ปีการศึกษา</label><input id="certFYear" maxlength="4" inputmode="numeric" placeholder="2569" /></div>
+          <div class="field"><label for="certFDate">วันที่ตามเกียรติบัตร <span class="hint date-thai" id="certFDateThai"></span></label><input id="certFDate" type="date" /></div>
+        </div>
+        <div class="field">
+          <label>ประเภทเกียรติบัตร</label>
+          <!-- 1.62: ประเภทเกียรติบัตร 2 แบบ — เปลี่ยนชื่อช่อง/ซ่อนรางวัลและรายการแข่งขันตามประเภท -->
+          <div class="cert-type-pick" id="certFType" role="radiogroup">
+            <button type="button" role="radio" data-type="training"><i class="ic fa-solid fa-chalkboard" aria-hidden="true"></i><span><b>การอบรมหรือพัฒนาตนเอง</b><small>อบรม สัมมนา ค่าย หลักสูตร</small></span></button>
+            <button type="button" role="radio" data-type="award"><i class="ic fa-solid fa-trophy" aria-hidden="true"></i><span><b>ผลงานหรือรางวัล</b><small>การแข่งขัน ประกวด รางวัลเชิดชู</small></span></button>
+          </div>
+        </div>
+        <div class="field">
+          <label>ผู้รับเกียรติบัตร</label>
+          <div class="cert-kind-pick" id="certFKind" role="radiogroup">
+            <button type="button" data-kind="student" role="radio"><i class="fa-solid fa-user-graduate"></i> นักเรียน</button>
+            <button type="button" data-kind="teacher" role="radio"><i class="fa-solid fa-chalkboard-user"></i> ครู</button>
+            <button type="button" data-kind="school" role="radio"><i class="fa-solid fa-school"></i> โรงเรียน</button>
+          </div>
+        </div>
+        <div class="field cert-ac-wrap">
+          <label for="certFActivity" id="certFActivityLb">ชื่อกิจกรรม/โครงการ/หลักสูตร</label>
+          <input id="certFActivity" maxlength="200" placeholder="เช่น การแข่งขันศิลปหัตถกรรมนักเรียน ครั้งที่ 72" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="certActList" />
+          <div class="cert-ac" id="certActList" role="listbox" hidden></div>
+          <div class="cert-similar" id="certSimilar" hidden></div>
+        </div>
+        <div class="cert-comp-tg" id="certCompTg" role="radiogroup" aria-label="รายการแข่งขัน">
+          <button type="button" role="radio" data-comp="0"><i class="rd" aria-hidden="true"></i><span><b>ไม่มีรายการแข่งขัน</b><small>เช่น ค่าย อบรม เข้าร่วมกิจกรรม</small></span></button>
+          <button type="button" role="radio" data-comp="1"><i class="rd" aria-hidden="true"></i><span><b>มีรายการแข่งขัน</b><small>แยกรายการ/รางวัลได้หลายรายการ</small></span></button>
+        </div>
+        <div id="certGroups"></div>
+        <button type="button" class="cert-add-grp" id="certAddGroup"><i class="fa-solid fa-plus"></i> เพิ่มรายการแข่งขัน</button>
+        <!-- 1.62: หน่วยงาน (พิมพ์เอง + แนะนำ — เจ้าหน้าที่รวมชื่อได้) + รูปแบบการเข้าร่วม (บังคับ ค่าเริ่มต้น On-site) -->
+        <div class="cert-meta-row">
+          <div class="field"><label for="certFAgency">หน่วยงาน</label><input id="certFAgency" list="certAgencyDL" maxlength="200" placeholder="เช่น สำนักงานเขตพื้นที่การศึกษา..." /></div>
+          <div class="field"><label>รูปแบบการเข้าร่วม</label>
+            <div class="cert-mode-seg" id="certFMode" role="radiogroup" aria-label="รูปแบบการเข้าร่วม">
+              <button type="button" role="radio" data-mode="online"><i class="fa-solid fa-laptop"></i> Online</button><button type="button" role="radio" data-mode="onsite"><i class="fa-solid fa-location-dot"></i> On-site</button><button type="button" role="radio" data-mode="hybrid"><i class="fa-solid fa-shuffle"></i> Hybrid</button>
+            </div></div>
+        </div>
+        <!-- 2.06.0: เกียรติบัตรภายใน — กลุ่มบริหารงาน · กลุ่มสาระการเรียนรู้ (ถ้ามี) · ผู้รับผิดชอบ -->
+        <div id="certIntMeta" hidden>
+          <div class="cert-meta-row">
+            <div class="field"><label for="certFDept">กลุ่มบริหารงาน</label><select id="certFDept"></select></div>
+            <div class="field"><label for="certFSubj">กลุ่มสาระการเรียนรู้ (ถ้ามี)</label><select id="certFSubj"></select></div>
+          </div>
+          <div class="field"><div id="certRespPick"></div></div><!-- 2.28.0: ตัวเลือกครูแบบหน้าแจ้งลา -->
+        </div>
+        <div class="cert-note" id="certModalNote"></div>
+        <datalist id="certCompDL"></datalist>
+        <datalist id="certAwardDL"></datalist>
+        <datalist id="certAgencyDL"></datalist>
+        <datalist id="certLevelDL"></datalist>
+        <input id="certPickFile" type="file" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden />
+        <input id="certPickMulti" type="file" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple hidden />
+        <div class="modal-actions">
+          <span class="cert-missing" id="certMissing" hidden></span>
+          <button type="submit" class="btn btn-primary" id="certSaveBtn"></button>
+          <button type="button" class="btn btn-ghost btn-close" id="certCancel">ยกเลิก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- แชร์ลิงก์หน้าค้นหา (ทั้งหมด / ตามกิจกรรม) -->
+  <div class="modal-backdrop" id="certShareModal" hidden>
+    <div class="modal-box modal-box-wide cert-share-box">
+      <button type="button" class="modal-close-x" id="certShareCloseX" aria-label="ปิด">✕</button>
+      <h3 id="certShareTitle"></h3>
+      <p class="hint" id="certShareSub" style="margin-top:-6px;"></p>
+      <div class="cert-share">
+        <div class="cert-share-main">
+          <label class="cert-share-lb">ลิงก์</label>
+          <div class="cert-share-link"><i class="fa-solid fa-link" aria-hidden="true"></i><span id="certShareLink"></span>
+            <button type="button" class="btn btn-primary btn-sm" id="certShareCopy"><i class="fa-solid fa-copy"></i> คัดลอก</button></div>
+          <div class="cert-share-btns">
+            <button type="button" class="btn btn-secondary btn-sm" id="certShareEmbed"><i class="fa-solid fa-code"></i> คัดลอกโค้ดฝังเว็บไซต์</button>
+            <a class="btn btn-ghost btn-sm" id="certShareOpen" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดดู</a>
+          </div>
+          <p class="hint" id="certShareHint"></p>
+        </div>
+        <div class="cert-share-qr">
+          <div id="certShareQr"></div>
+          <button type="button" class="btn btn-secondary btn-sm" id="certShareQrDl"><i class="fa-solid fa-download"></i> ดาวน์โหลด QR</button>
+          <div class="hint">สำหรับติดประกาศ</div>
+        </div>
+      </div>
+      <div class="modal-actions"><button type="button" class="btn btn-ghost btn-close" id="certShareClose">ปิด</button></div>
+    </div>
+  </div>
+
+  <!-- จัดการชื่อกิจกรรม (รวมชื่อที่พิมพ์ต่างกันให้เป็นชื่อเดียว) — เจ้าหน้าที่ -->
+  <div class="modal-backdrop" id="certMergeModal" hidden>
+    <div class="modal-box modal-box-wide">
+      <button type="button" class="modal-close-x" id="certMergeCloseX" aria-label="ปิด">✕</button>
+      <h3><i class="fa-solid fa-code-merge" aria-hidden="true"></i> จัดการชื่อ</h3>
+      <p class="hint" style="margin-top:-6px;">ติ๊กชื่อที่เป็นอันเดียวกัน แล้วเลือก/พิมพ์ชื่อที่ถูกต้อง — เกียรติบัตรทุกใบที่ใช้ชื่อที่ติ๊กจะเปลี่ยนเป็นชื่อนี้ และรายการแนะนำตอนกรอกจะตรงกัน (ชื่อไฟล์ใน Google Drive คงเดิม)</p>
+      <div class="tabs cert-merge-tabs" role="tablist" id="certMergeTabs">
+        <button type="button" class="tab-btn active" role="tab" data-mf="activity">ชื่อกิจกรรม/ผลงาน</button><button type="button" class="tab-btn" role="tab" data-mf="agency">หน่วยงาน</button><button type="button" class="tab-btn" role="tab" data-mf="level">ระดับรางวัล</button>
+      </div>
+      <div id="certMergeError" class="error-box" hidden></div>
+      <input type="search" id="certMergeSearch" placeholder="ค้นหาชื่อ" />
+      <div class="cert-merge-list" id="certMergeList"></div>
+      <div class="field" style="margin-top:10px; text-align:left;">
+        <label for="certMergeTo">รวมเป็นชื่อ</label>
+        <input id="certMergeTo" maxlength="200" placeholder="กดชื่อด้านบนเพื่อใช้เป็นชื่อหลัก หรือพิมพ์ใหม่" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="certMergeSave" disabled><i class="fa-solid fa-code-merge"></i> รวมเป็นชื่อเดียว</button>
+        <button type="button" class="btn btn-ghost btn-close" id="certMergeCancel">ปิด</button>
+      </div>
+    </div>
+  </div>
+  <input id="certItemFile" type="file" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden />
+
+  <div id="app-footer"></div>
+  <script src="assets/api.js?v=2.41.3.021226"></script>
+  <script src="assets/qrcode.min.js"></script>
+  <script src="assets/pages/certs.js?v=2.41.3.021226"></script>
+</body>
+</html>
