@@ -179,3 +179,6 @@ html.scroll-locked{overflow:hidden;scrollbar-gutter:stable}html.scroll-locked bo
 .who.s{background:#e0f2fe;color:#0369a1}.who.c{background:#ede9fe;color:#6d28d9}.who.t{background:#ccfbf1;color:#0f766e}
 [data-theme="dark"] .who.s{background:rgba(14,165,233,.2);color:#7dd3fc}[data-theme="dark"] .who.c{background:rgba(139,92,246,.22);color:#c4b5fd}[data-theme="dark"] .who.t{background:rgba(20,184,166,.2);color:#5eead4}
 .nw{white-space:nowrap}
+/* 2.0.0: รอก่อนลองเข้าสู่ระบบใหม่ */
+#lg .btn.lgw{background:#cbd5e1!important;color:#475569!important;box-shadow:none!important;cursor:not-allowed}
+:root[data-theme="dark"] #lg .btn.lgw,html.dark #lg .btn.lgw{background:#334155!important;color:#cbd5e1!important}

@@ -4,7 +4,7 @@
    · ตัวเลือกนักเรียน: กรองห้อง (รวมทุกห้อง) + ค้นชื่อ + รายชื่อที่เลือกไว้ก่อนบันทึก */
 var CC = (function () {
   var API = "https://bnk-care-center-api.bnkschool.workers.dev";
-  var VERSION = "1.10.3.241126";
+  var VERSION = "2.0.0.111226";
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var store = {
     get: function (k) { try { return localStorage.getItem("bnkcc_" + k) || ""; } catch (e) { return ""; } },
@@ -31,7 +31,7 @@ var CC = (function () {
     catch (e) { var x = new Error("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ — ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่"); x.net = true; throw x; }
     finally { clearTimeout(to); }
     var d; try { d = await res.json(); } catch (e) { throw new Error("เซิร์ฟเวอร์ตอบกลับไม่ถูกต้อง"); }
-    if (d.status !== "success") { var y = new Error(d.message || "เกิดข้อผิดพลาด"); y.code = d.code; if (onErr) onErr(y); throw y; }
+    if (d.status !== "success") { var y = new Error(d.message || "เกิดข้อผิดพลาด"); y.code = d.code; y.wait = d.wait; /* 2.0.0 */ if (onErr) onErr(y); throw y; }
     if (typeof d.bn === "string") { store.set("bn_" + PAGE, d.bn); banner(d.bn); } // 1.05.2: แบนเนอร์ที่ตั้งจากเว็บส่งงาน
     return d;
   }

@@ -22,13 +22,13 @@
 <meta name="apple-mobile-web-app-title" content="BNK Care Center">
 <script>try{if(localStorage.getItem("bnkcc_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/cc.css?v=1.10.3.241126">
+<link rel="stylesheet" href="assets/cc.css?v=2.0.0.111226">
 </head><body><div class="wrap">
 <div class="top" id="top"></div>
 <img class="ban" src="assets/banner.jpg" alt="ระบบบันทึกพฤติกรรมการมาสาย นักเรียนโรงเรียนบุ่งคล้านคร" width="1300" height="433">
 <div id="v"></div>
 </div>
-<script src="assets/cc.js?v=1.10.3.241126"></script>
+<script src="assets/cc.js?v=2.0.0.111226"></script>
 <script>
 /* หน้าครู (หน้าหลัก) — ล็อกอินด้วยบัญชีเว็บส่งงาน · หัก/เพิ่มคะแนนทีละหลายคน · คะแนนห้องที่ปรึกษา (เมื่อเปิดสิทธิ์)
    ประหยัด: เปิดหน้า = staffMe 1 ครั้ง (สิทธิ์ + รายการของวันนี้) + roster (ส่งเฉพาะเมื่อรายชื่อเปลี่ยน) · ไม่มีการโหลดซ้ำอัตโนมัติ */
@@ -45,7 +45,7 @@ const vOn=()=>CFG?!!CFG.viewOn:store.get("vOn")==="1";
 const linksHtml=()=>{const L=[["council.html","c-n",IC.group,"สภานักเรียน","บันทึกนักเรียนมาสาย"],["student.html","c-g",IC.stu,"นักเรียน","เช็คมาสายของตัวเอง"]].concat(vOn()?[["score.html","c-r",CHART,"ดูคะแนน","คะแนนรายคน"]]:[]);
   return `<nav class="lkA${L.length<3?" two":""}" aria-label="ไปหน้าอื่น">${L.map(x=>`<a href="${x[0]}" class="${x[1]}"><i>${x[2]}</i><b>${x[3]}</b><small>${x[4]}</small></a>`).join("")}</nav>`};
 
-function loginView(msg){
+function loginView(msg){setTimeout(()=>{const ui=$("#u");if(ui)ui.addEventListener("input",()=>{const b=$("#lg .btn");if(!lgT||!b||!b.classList.contains("lgw"))return;clearInterval(lgT);lgT=null;b.disabled=false;b.classList.remove("lgw");b.textContent="เข้าสู่ระบบ";const m=$("#lgm");if(m)m.textContent="";store.set("lgw","")});const w=+store.get("lgw")||0;if(w>Date.now()){const m=$("#lgm");if(m)m.textContent="กรอกผิดหลายครั้ง กรุณารอสักครู่";lgWait(Math.ceil((w-Date.now())/1000))}},0);
   $("#v").innerHTML=`<form class="card lgx" id="lg" style="text-align:center;padding:18px 14px"><img src="icons/icon-192.png" alt="" width="72" height="72" style="border-radius:16px"><div style="font-weight:800;font-size:18px;margin:8px 0 2px">เข้าสู่ระบบสำหรับครู</div><div class="mut" style="margin-bottom:8px">ใช้ชื่อผู้ใช้และรหัสผ่านเดียวกับเว็บส่งงาน BNK Academic Hub</div>
   <input id="u" placeholder="ชื่อผู้ใช้" autocomplete="username" required><label class="pw"><input id="p" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" required><button type="button" class="eye" id="eye" aria-label="แสดงรหัสผ่าน" title="แสดงรหัสผ่าน">${eyeSvg(false)}</button></label><button class="btn">เข้าสู่ระบบ</button><div class="red" id="lgm" style="margin-top:8px">${esc(msg||"")}</div></form>
   <div class="lk-h">ไม่ใช่ครู? ไปหน้าอื่น</div><div id="lks">${linksHtml()}</div>`;
@@ -55,10 +55,20 @@ function eyeSvg(on){return '<svg viewBox="0 0 24 24" fill="none" stroke="current
 // 1.05.1: รูปโปรไฟล์จากเว็บส่งงาน (จำไว้ในเครื่อง — เว็บส่งงานไม่ตอบก็ยังแสดงรูปเดิม) · ไม่มีรูป = ตัวอักษรแรกของชื่อ
 function picHtml(){if(ME&&typeof ME.avatar==="string")store.set("av",ME.avatar);const u=store.get("av")||"",n=String((ME&&ME.name)||"").replace(CC.PRE,"").replace(/^(ครู|อ\.|ดร\.)\s*/,"").charAt(0);return u?`<img class="pic" src="${esc(u)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;pic&quot;>${esc(n)}</span>'">`:`<span class="pic">${esc(n)}</span>`}
 async function login(){
-  const b=$("#lg button");b.disabled=true;$("#lgm").textContent="";
-  try{const d=await api("staffLogin",{username:$("#u").value.trim(),password:$("#p").value});staff=d.staffToken;store.set("staff",staff);ME=d.me;CFG=d.settings;MINE=[];await loadRoster();fetchMine();render()}
-  catch(e){const m=$("#lgm");if(m){m.textContent=e.message;b.disabled=false}}
+  const b=$("#lg .btn");if(b.disabled)return;b.disabled=true;$("#lgm").textContent="";
+  try{const d=await api("staffLogin",{username:$("#u").value.trim(),password:$("#p").value,dev:devId()});store.set("lgw","");staff=d.staffToken;store.set("staff",staff);ME=d.me;CFG=d.settings;MINE=[];await loadRoster();fetchMine();render()}
+  catch(e){const m=$("#lgm");if(m){m.textContent=e.message;b.disabled=false;if(e.code==="wait")lgWait(e.wait||60)}}
 }
+// 2.0.0: กรอกผิดหลายครั้ง — ปุ่มเทา นับถอยหลัง (รีเฟรชหน้าแล้วยังนับต่อ)
+function devId(){let v=store.get("dev")||"";if(v.length<16){v=Array.from(crypto.getRandomValues(new Uint8Array(12))).map(x=>x.toString(16).padStart(2,"0")).join("");store.set("dev",v)}return v}
+let lgT=null;
+function lgWait(sec){const until=Date.now()+sec*1000;store.set("lgw",String(until));clearInterval(lgT);
+  const b0=$("#lg .btn"),txt=b0?b0.innerHTML:"";
+  const fmt=x=>{const h=Math.floor(x/3600),m=Math.floor(x%3600/60),s=x%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
+  const tick=()=>{const b=$("#lg .btn"),left=Math.ceil((until-Date.now())/1000);if(!b){clearInterval(lgT);return}
+    if(left<=0){clearInterval(lgT);b.disabled=false;b.classList.remove("lgw");b.innerHTML=txt||"เข้าสู่ระบบ";const m=$("#lgm");if(m)m.textContent="";store.set("lgw","");return}
+    b.disabled=true;b.classList.add("lgw");b.textContent="ลองใหม่ได้ใน "+fmt(left)};
+  tick();lgT=setInterval(tick,1000)}
 async function fetchMine(){try{const d=await api("mine",{staffToken:staff});MINE=d.mine;paintMine()}catch(e){}}
 async function loadRoster(){const r=await CC.roster({staffToken:staff});R=r.rooms}
 // 1.06.1: ก่อนล็อกอิน — ถามว่าเปิดหน้าดูคะแนนไหม (+ แบนเนอร์ล่าสุด) · จำไว้ในเครื่อง ครั้งหน้าแสดงทันที
