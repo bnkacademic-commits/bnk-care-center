@@ -22,13 +22,13 @@
 <meta name="apple-mobile-web-app-title" content="BNK Care Center">
 <script>try{if(localStorage.getItem("bnkcc_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/cc.css?v=2.0.0.111226">
+<link rel="stylesheet" href="assets/cc.css?v=2.0.1.131226">
 </head><body><div class="wrap">
 <div class="top" id="top"></div>
 <img class="ban" src="assets/banner.jpg" alt="ระบบบันทึกพฤติกรรมการมาสาย นักเรียนโรงเรียนบุ่งคล้านคร" width="1300" height="433">
 <div id="v"></div>
 </div>
-<script src="assets/cc.js?v=2.0.0.111226"></script>
+<script src="assets/cc.js?v=2.0.1.131226"></script>
 <script>
 /* หน้าครู (หน้าหลัก) — ล็อกอินด้วยบัญชีเว็บส่งงาน · หัก/เพิ่มคะแนนทีละหลายคน · คะแนนห้องที่ปรึกษา (เมื่อเปิดสิทธิ์)
    ประหยัด: เปิดหน้า = staffMe 1 ครั้ง (สิทธิ์ + รายการของวันนี้) + roster (ส่งเฉพาะเมื่อรายชื่อเปลี่ยน) · ไม่มีการโหลดซ้ำอัตโนมัติ */
@@ -37,7 +37,7 @@ const {$,esc,toast,api,store,IC}=CC;
 let staff=store.get("staff"),ME=null,CFG=null,R=[],MINE=[],tab=store.get("tab")==="sc"?"sc":"adj",picker=null; // 1.05.1: จำแท็บไว้
 let A={sign:-1,item:null,custom:false,late:false,cl:"",cp:"",note:""},busy=false,PH=[],EVC={}; // 1.05.0: PH = รูปหลักฐานที่รอส่ง · EVC = รูปที่โหลดแล้ว
 let SC={room:"",list:null,period:"",q:"",key:"",st:null};
-CC.chrome("หน้าครู","บันทึกคะแนนพฤติกรรม");
+CC.chrome("BNK Care Center","หน้าครู · บันทึกคะแนนพฤติกรรม"); // 2.0.1
 CC.setErr(e=>{if(e.code==="staff")out(e.message)});
 // 1.06.1: ปุ่มไปหน้าอื่นแบบการ์ดไอคอน (สภา · นักเรียน · ดูคะแนน — ปุ่มดูคะแนนแสดงเมื่อเปิดหน้านั้นไว้ในเว็บส่งงาน)
 const CHART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 9 9h-9z"/></svg>';
@@ -48,7 +48,7 @@ const linksHtml=()=>{const L=[["council.html","c-n",IC.group,"สภานัก
 function loginView(msg){setTimeout(()=>{const ui=$("#u");if(ui)ui.addEventListener("input",()=>{const b=$("#lg .btn");if(!lgT||!b||!b.classList.contains("lgw"))return;clearInterval(lgT);lgT=null;b.disabled=false;b.classList.remove("lgw");b.textContent="เข้าสู่ระบบ";const m=$("#lgm");if(m)m.textContent="";store.set("lgw","")});const w=+store.get("lgw")||0;if(w>Date.now()){const m=$("#lgm");if(m)m.textContent="กรอกผิดหลายครั้ง กรุณารอสักครู่";lgWait(Math.ceil((w-Date.now())/1000))}},0);
   $("#v").innerHTML=`<form class="card lgx" id="lg" style="text-align:center;padding:18px 14px"><img src="icons/icon-192.png" alt="" width="72" height="72" style="border-radius:16px"><div style="font-weight:800;font-size:18px;margin:8px 0 2px">เข้าสู่ระบบสำหรับครู</div><div class="mut" style="margin-bottom:8px">ใช้ชื่อผู้ใช้และรหัสผ่านเดียวกับเว็บส่งงาน BNK Academic Hub</div>
   <input id="u" placeholder="ชื่อผู้ใช้" autocomplete="username" required><label class="pw"><input id="p" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" required><button type="button" class="eye" id="eye" aria-label="แสดงรหัสผ่าน" title="แสดงรหัสผ่าน">${eyeSvg(false)}</button></label><button class="btn">เข้าสู่ระบบ</button><div class="red" id="lgm" style="margin-top:8px">${esc(msg||"")}</div></form>
-  <div class="lk-h">ไม่ใช่ครู? ไปหน้าอื่น</div><div id="lks">${linksHtml()}</div>`;
+  <div class="lk-h">ไม่ใช่ครู? ไปหน้าอื่น</div><div id="lks">${linksHtml()}</div>`;topMe();
 }
 function out(msg){staff="";ME=null;CFG=null;EVC={};CC.phc.clear();store.set("staff","");store.set("av","");loginView(msg)}
 function eyeSvg(on){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'+(on?'<path d="M4 20 20 4"/>':'')+'</svg>'}
@@ -83,11 +83,20 @@ async function start(){
 }
 const care=()=>ME&&ME.kind==="care";
 const scoreRooms=()=>care()?R.map(r=>({id:r.id,name:r.name})):(CFG.advisorView?ME.rooms:[]);
+// 2.0.1: รูปโปรไฟล์ (โหลดไม่ขึ้น/ไม่มีรูป = ไอคอนคน) · ปุ่มผู้ใช้บนแถบหัว · การ์ดทักทาย
+function avHtml(){if(ME&&typeof ME.avatar==="string")store.set("av",ME.avatar);const u=store.get("av")||"",ic=`<span class="pic">${IC.user}</span>`;return /^https:\/\//.test(u)?`<img class="pic" src="${esc(u)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;pic&quot;>'+CC.IC.user+'</span>'">`:ic}
+function roleTxt(){return care()?"ครูกิจการนักเรียน":"ครู"}
+function topMe(){const el=$("#topMe");if(!el)return;el.innerHTML=ME?`<button type="button" class="mechip" id="meBtn" aria-label="บัญชีของฉัน" aria-haspopup="dialog">${avHtml()}${IC.chev}</button>`:`<button type="button" class="mebtn" id="meBtn" title="เข้าสู่ระบบ" aria-label="เข้าสู่ระบบ">${IC.login}</button>`}
+function greetHtml(){const n=String(ME.name||""),hi=/^นาย(?!ส)/.test(n)?"สวัสดีครับ":/^(นาง|นางสาว)/.test(n)?"สวัสดีค่ะ":"สวัสดี";return `<div class="greet">${avHtml()}<div class="gt"><span class="hi">${hi}</span><b>${esc(n)}</b><span class="t">${roleTxt()} · บันทึกคะแนนพฤติกรรม</span></div></div>`}
+function meMenu(){const b=$("#meBtn");if(!b)return;if(!ME){const f=$("#lg");if(f){f.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>{const u=$("#u");if(u)u.focus()},350)}return}
+  if($("#meP")){CC.pop(null);return}
+  CC.pop("meP",b,`<div class="pdh">${avHtml()}<div style="min-width:0"><b>${esc(ME.name)}</b><span class="role${care()?" care":""}">${roleTxt()}</span></div></div><div class="pdm">ใช้บัญชีเดียวกับเว็บส่งงาน</div><a class="pdi" href="${CC.SITES.hub}" data-a="hub">${IC.ext} ไปเว็บส่งงาน</a><button type="button" class="pdi out" data-a="out">${IC.logout} ออกจากระบบ</button>`,a=>{if(a==="hub")location.href=CC.SITES.hub;else if(a==="out")CC.ask("ออกจากระบบ?","ครั้งหน้าต้องเข้าสู่ระบบด้วยบัญชีเว็บส่งงานอีกครั้ง","ออกจากระบบ",{icon:IC.out}).then(ok=>{if(ok)out("")})})}
+CC.onRefresh(async()=>{if(!ME){location.reload();return}try{await loadRoster();await fetchMine();render();toast("รีเฟรชแล้ว")}catch(e){toast(e.message)}});
 function render(){
   store.set("vOn",CFG&&CFG.viewOn?"1":""); // 1.06.1
   const sr=scoreRooms(),tabs=sr.length?`<div class="tabs"><button id="tA" class="${tab==="adj"?"on":""}">หัก / เพิ่มคะแนน</button><button id="tS" class="${tab==="sc"?"on":""}">${care()?"ดูคะแนน":"คะแนนห้อง "+esc(sr.map(r=>r.name).join(", "))}</button></div>`:"";
   if(!sr.length)tab="adj";
-  $("#v").innerHTML=`${linksHtml()}<div class="me">${picHtml()}<div class="nm"><b>${esc(ME.name)}</b><span class="role${care()?" care":""}">${care()?"ครูกิจการนักเรียน":"ครู"}</span></div><button type="button" class="out" id="sout" title="ออกจากระบบ">${IC.out}<span>ออก</span></button></div>${tabs}<div id="pane"></div>`;
+  $("#v").innerHTML=`${greetHtml()}${linksHtml()}${tabs}<div id="pane"></div>`;topMe();
   tab==="adj"?adjView():scoreView();
 }
 // ---------- หัก / เพิ่มคะแนน ----------
@@ -174,6 +183,7 @@ document.addEventListener("submit",e=>{if(e.target.id==="lg"){e.preventDefault()
 document.addEventListener("click",e=>{
   const t=e.target;
   if(t.id==="retry"){start();return}
+  if(t.closest("#meBtn")){e.stopPropagation();meMenu();return}
   if(t.closest("#sout")){CC.ask("ออกจากระบบ?","ครั้งหน้าต้องเข้าสู่ระบบด้วยบัญชีเว็บส่งงานอีกครั้ง","ออกจากระบบ",{icon:IC.out}).then(ok=>{if(ok)out("")});return}
   const ey=t.closest("#eye");if(ey){const p=$("#p"),on=p.type==="password";p.type=on?"text":"password";ey.classList.toggle("on",on);ey.innerHTML=eyeSvg(on);ey.setAttribute("aria-label",on?"ซ่อนรหัสผ่าน":"แสดงรหัสผ่าน");ey.title=ey.getAttribute("aria-label");return}
   if(t.closest("#tA")){tab="adj";store.set("tab",tab);render();return}

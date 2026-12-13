@@ -182,3 +182,57 @@ html.scroll-locked{overflow:hidden;scrollbar-gutter:stable}html.scroll-locked bo
 /* 2.0.0: รอก่อนลองเข้าสู่ระบบใหม่ */
 #lg .btn.lgw{background:#cbd5e1!important;color:#475569!important;box-shadow:none!important;cursor:not-allowed}
 :root[data-theme="dark"] #lg .btn.lgw,html.dark #lg .btn.lgw{background:#334155!important;color:#cbd5e1!important}
+/* 2.0.1: แถบหัวใหม่ — แนวเดียวกับเว็บเช็คชื่อ */
+.top{gap:6px}
+.top .ttl{gap:9px}
+.top .ttl img.lg{width:42px;height:42px;border-radius:12px;box-shadow:0 3px 10px rgba(200,16,46,.22);flex:none}
+.top .tw{min-width:0}
+.top .tn{font-size:15px;font-weight:800;letter-spacing:-.2px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .ts{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--mut);font-weight:400;margin-top:1px;white-space:nowrap;overflow:hidden}
+.top .ts .st{font-size:9.5px;font-weight:700;padding:1px 6px;display:inline-flex;align-items:center;gap:3px;border:1px solid transparent}
+.top .ts .st:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.seg{display:flex;height:38px;border-radius:12px;background:var(--card);border:1px solid var(--ln);overflow:hidden;flex:none;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.seg button{width:34px;display:flex;align-items:center;justify-content:center;color:var(--tx);background:transparent;border:0;padding:0}
+.seg button+button{border-left:1px solid var(--ln)}
+.seg button svg{width:17px;height:17px}
+.seg button:hover,.seg button.on{background:var(--prib);color:var(--pri)}
+#topMe{display:contents}
+.mebtn{height:38px;width:38px;border-radius:12px;border:0;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 4px 10px rgba(200,16,46,.28)}
+.mebtn svg{width:18px;height:18px}
+.mechip{display:flex;align-items:center;gap:4px;height:38px;padding:0 7px 0 3px;border-radius:999px;border:1.5px solid var(--prib);background:var(--prib);color:var(--pri);flex:none}
+.mechip .pic,.pdh .pic,.greet .pic{border-radius:50%;object-fit:cover;flex:none;display:flex;align-items:center;justify-content:center;background:var(--pri);color:#fff}
+.mechip .pic{width:31px;height:31px}.mechip .pic svg{width:16px;height:16px}.mechip>svg{width:14px;height:14px}
+.mechip.on{box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 25%,transparent)}
+@media(min-width:700px){.top .tn{font-size:17px}.top .ts{font-size:12px}}
+.popbk{position:fixed;inset:0;background:rgba(15,23,42,.18);z-index:90}
+.popx{position:fixed;z-index:91;width:316px;max-width:calc(100vw - 20px);background:var(--card);border:1px solid var(--ln);border-radius:20px;box-shadow:var(--sh);padding:14px 12px 12px;color:var(--tx)}
+.popx .ar{position:absolute;top:-7px;width:12px;height:12px;background:var(--card);border-left:1px solid var(--ln);border-top:1px solid var(--ln);transform:rotate(45deg)}
+.popx .h{display:flex;align-items:center;justify-content:space-between;padding:0 4px 10px}.popx .h b{font-size:14.5px}.popx .h small{display:block;color:var(--mut);font-size:11.5px;font-weight:400}
+.popx .x{width:30px;height:30px;border-radius:9px;border:0;background:var(--redb);color:var(--red);display:flex;align-items:center;justify-content:center}.popx .x svg{width:16px;height:16px}
+.popx .q{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:6px;margin:0 2px 10px}
+.popx .q button{display:flex;align-items:center;justify-content:center;gap:6px;height:36px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:inherit;font-size:12.5px;font-weight:700}
+.popx .q button{white-space:nowrap;gap:5px;padding:0 4px}.popx .q button svg{width:14px;height:14px;flex:none}.popx .q button:hover{background:var(--prib);color:var(--pri)}
+.popx .g{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.popx .g a{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 9px;border-radius:14px;text-align:center;color:var(--tx);text-decoration:none}
+.popx .g a:hover{background:var(--bg)}
+.popx .g img{width:50px;height:50px;border-radius:14px;box-shadow:0 2px 6px rgba(15,23,42,.15);background:var(--ln)}
+.popx .g b{font-size:12.5px;line-height:1.25}.popx .g small{font-size:10.5px;color:var(--mut);line-height:1.25;margin-top:-4px}
+.popx .g a.cur{background:color-mix(in srgb,var(--pri) 9%,transparent);outline:1.5px solid color-mix(in srgb,var(--pri) 45%,transparent)}
+.popx .g a.cur em{position:absolute;top:5px;right:6px;font-style:normal;font-size:9.5px;font-weight:800;background:var(--pri);color:#fff;border-radius:999px;padding:1px 6px}
+.popx .s{font-size:11.5px;color:var(--mut);margin:8px 6px 4px;display:flex;align-items:center;gap:8px}.popx .s:after{content:"";flex:1;height:1px;background:var(--ln)}
+#meP{width:280px;padding:14px}
+.pdh{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--ln)}
+.pdh .pic{width:52px;height:52px;box-shadow:0 0 0 3px var(--prib)}.pdh .pic svg{width:24px;height:24px}
+.pdh b{display:block;font-size:14.5px}.pdh .role{display:inline-block;margin:3px 0 0}
+.pdm{font-size:11px;color:var(--mut);padding:8px 6px 2px}
+.pdi{display:flex;align-items:center;gap:10px;width:100%;padding:10px 6px;border-radius:10px;border:0;background:transparent;color:var(--tx);font:inherit;font-size:13.5px;font-weight:600;text-align:left;text-decoration:none}
+.pdi svg{width:17px;height:17px;color:var(--mut)}.pdi:hover{background:var(--bg)}
+.pdi.out,.pdi.out svg{color:var(--red)}
+.greet{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:linear-gradient(135deg,#fef2f2,#fff7ed);border:1px solid #fecaca;margin-bottom:10px}
+:root[data-theme="dark"] .greet{background:linear-gradient(135deg,#3d1716,#3a2412);border-color:#5b2523}
+.greet .pic{width:50px;height:50px;box-shadow:0 0 0 3px var(--card)}.greet .pic svg{width:24px;height:24px}
+.greet .gt{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+.greet .hi{font-size:12px;color:var(--pri);font-weight:800}
+.greet b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.greet .t{font-size:12px;color:var(--mut)}
+.top .ts .st[hidden]{display:none}

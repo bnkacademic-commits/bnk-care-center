@@ -4,7 +4,7 @@
    · ตัวเลือกนักเรียน: กรองห้อง (รวมทุกห้อง) + ค้นชื่อ + รายชื่อที่เลือกไว้ก่อนบันทึก */
 var CC = (function () {
   var API = "https://bnk-care-center-api.bnkschool.workers.dev";
-  var VERSION = "2.0.0.111226";
+  var VERSION = "2.0.1.131226";
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var store = {
     get: function (k) { try { return localStorage.getItem("bnkcc_" + k) || ""; } catch (e) { return ""; } },
@@ -28,11 +28,12 @@ var CC = (function () {
   async function api(action, data) {
     var c = new AbortController(), to = setTimeout(function () { c.abort(); }, 15000), res;
     try { res = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ action: action }, data || {})), signal: c.signal }); }
-    catch (e) { var x = new Error("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ — ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่"); x.net = true; throw x; }
+    catch (e) { autoSt(false); var x = new Error("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ — ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่"); x.net = true; throw x; }
     finally { clearTimeout(to); }
     var d; try { d = await res.json(); } catch (e) { throw new Error("เซิร์ฟเวอร์ตอบกลับไม่ถูกต้อง"); }
     if (d.status !== "success") { var y = new Error(d.message || "เกิดข้อผิดพลาด"); y.code = d.code; y.wait = d.wait; /* 2.0.0 */ if (onErr) onErr(y); throw y; }
     if (typeof d.bn === "string") { store.set("bn_" + PAGE, d.bn); banner(d.bn); } // 1.05.2: แบนเนอร์ที่ตั้งจากเว็บส่งงาน
+    if (d.term && d.year) setTerm(String(d.term), String(d.year)); autoSt(true); // 2.0.1: แถบหัว — ภาคเรียนจากเว็บเช็คชื่อ · สถานะ
     return d;
   }
   var IC = {
@@ -41,6 +42,14 @@ var CC = (function () {
     dl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>',
     up: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.7 10.7-1.4 1.4L13 11.8V17h-2v-5.2l-2.3 2.3-1.4-1.4L12 8l4.7 4.7z"/></svg>',
     search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    grip: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="2.2"/><circle cx="12" cy="5" r="2.2"/><circle cx="19" cy="5" r="2.2"/><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/><circle cx="5" cy="19" r="2.2"/><circle cx="12" cy="19" r="2.2"/><circle cx="19" cy="19" r="2.2"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    login: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></svg>',
+    logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>',
+    chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>',
+    user: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.5"/><path d="M3.5 21a8.5 8.5 0 0 1 17 0z"/></svg>',
+    ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
     reload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>',
     broom: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 3 11 11M8 11h6l2 3-1 7H7l-1-7z"/><path d="M10 17v4M13 17v4"/></svg>',
     group: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM9 13c-3.3 0-7 1.6-7 4v3h14v-3c0-2.4-3.7-4-7-4zm8 0c-.6 0-1.2.1-1.8.2 1.1.9 1.8 2.1 1.8 3.8v3h5v-3c0-2.4-2.9-4-5-4z"/></svg>',
@@ -117,18 +126,49 @@ var CC = (function () {
     setInterval(function () { if (!document.hidden) checkUpdate(false); }, 30 * 60e3);
     document.addEventListener("visibilitychange", function () { if (!document.hidden && Date.now() - updLast > 10 * 60e3) checkUpdate(false); });
   }
-  // แถบบนของทุกหน้า: ชื่อหน้า + สถานะ + ปุ่มติดตั้งแอป + ปุ่มธีม
+  // 2.0.1: แถบบนของทุกหน้า — โลโก้ · ชื่อ · ภาคเรียน/ปีการศึกษา · สถานะ | [รีเฟรช | ธีม | ::: เว็บในเครือ] + ช่องผู้ใช้ (#topMe)
+  var SITES = { hub: "https://bnkacademic-commits.github.io/bnk-academic-hub-web/", att: "https://bnkacademic.github.io/bnksa-attendance/" }, ST_MANUAL = false, REFRESH = null;
+  function termGuess() { var d = new Date(), m = d.getMonth() + 1, y = d.getFullYear() + 543; return m >= 5 && m <= 10 ? { t: "1", y: String(y) } : { t: "2", y: String(m >= 11 ? y : y - 1) }; }
+  function setTerm(t, y) { store.set("term", t + "/" + y); var el = $("#tTerm"); if (el) { el.textContent = "ภาคเรียน " + t + "/" + y; el.title = "ภาคเรียนที่ " + t + " ปีการศึกษา " + y; } }
+  function autoSt(ok) { if (ST_MANUAL) return; var s = $("#st"); if (!s) return; s.hidden = false; s.className = "st" + (ok ? "" : " off"); s.textContent = ok ? "ออนไลน์" : "ออฟไลน์"; }
   function chrome(title, sub, o) {
     o = o || {}; if (o.noApp) NOAPP = true; if (o.appIcon) APPICON = o.appIcon;
-    var top = $("#top");
-    top.innerHTML = '<div class="ttl"><img src="icons/favicon-32.png" alt=""><div>' + esc(title) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div></div><span class="st off" id="st" hidden></span>' +
-      (o.noApp ? '' : '<button type="button" class="ib" id="btnInstall" title="ติดตั้งเป็นแอปบนเครื่องนี้" aria-label="ติดตั้งเป็นแอป">' + IC.dl + '</button>') + '<button type="button" class="ib" id="btnTheme" aria-label="เปลี่ยนธีม"></button>';
-    $("#btnTheme").addEventListener("click", toggleTheme); if (!o.noApp) $("#btnInstall").addEventListener("click", install);
+    var top = $("#top"), tg = termGuess(), tc = String(store.get("term") || (tg.t + "/" + tg.y));
+    top.innerHTML = '<div class="ttl"><img class="lg" src="' + esc(o.logo || o.appIcon || "icons/icon-192.png") + '" alt=""><div class="tw"><div class="tn" title="' + esc(sub || "") + '">' + esc(title) + '</div><div class="ts"><span id="tTerm">ภาคเรียน ' + esc(tc) + '</span><span class="st" id="st" hidden></span></div></div></div>' +
+      '<div class="seg"><button type="button" id="btnRef" title="รีเฟรช" aria-label="รีเฟรช">' + IC.reload + '</button><button type="button" id="btnTheme" aria-label="เปลี่ยนธีม"></button><button type="button" id="btnApps" title="เว็บในเครือ BNK" aria-label="เว็บในเครือ BNK" aria-haspopup="dialog">' + IC.grip + '</button></div><span id="topMe"></span>';
+    $("#btnTheme").addEventListener("click", toggleTheme); $("#btnApps").addEventListener("click", function (e) { e.stopPropagation(); apps(); });
+    $("#btnRef").addEventListener("click", function () { if (REFRESH) REFRESH(); else location.reload(); });
     applyTheme(store.get("theme") === "dark" ? "dark" : "light"); updInstall(); banner(store.get("bn_" + PAGE) || "");
     try { matchMedia("(display-mode: standalone)").addEventListener("change", updInstall); } catch (e) { }
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") { if ($("#appsP")) apps(); if ($("#meP")) pop(null); } });
+    window.addEventListener("resize", function () { if ($("#appsP")) apps(); if ($("#meP")) pop(null); });
     footer();
   }
-  function status(ok, msg) { var s = $("#st"); if (!s) return; s.hidden = !msg; s.className = "st" + (ok ? "" : " off"); s.textContent = msg || ""; }
+  // กล่องเด้งใต้ปุ่ม (เมนู ::: / เมนูผู้ใช้) — ปิด: กากบาท · แตะพื้นหลัง · Esc
+  function pop(id, btn, html, onClick) {
+    ["appsP", "meP"].forEach(function (k) { var x = $("#" + k); if (x) x.remove(); }); var bk = $("#popBk"); if (bk) bk.remove();
+    document.querySelectorAll(".top .on").forEach(function (b) { b.classList.remove("on"); });
+    if (!id) return;
+    btn.classList.add("on");
+    var m = document.createElement("div"); m.id = id; m.className = "popx"; m.setAttribute("role", "dialog"); m.innerHTML = '<span class="ar"></span>' + html;
+    bk = document.createElement("div"); bk.id = "popBk"; bk.className = "popbk"; bk.onclick = function () { pop(null); };
+    m.addEventListener("click", function (e) { var b = e.target.closest("[data-a]"); if (!b) return; var a = b.getAttribute("data-a"); pop(null); if (a !== "x" && onClick) onClick(a); });
+    document.body.appendChild(bk); document.body.appendChild(m);
+    var r = btn.getBoundingClientRect(), w = m.offsetWidth, left = Math.max(10, Math.min(innerWidth - 10 - w, r.right - w + 8));
+    m.style.left = left + "px"; m.style.top = (r.bottom + 10) + "px"; m.querySelector(".ar").style.left = (r.left + r.width / 2 - left - 6) + "px";
+  }
+  function apps() {
+    if ($("#appsP")) { pop(null); return; }
+    var ic = function (u, img, n, sm, cur) { return '<a href="' + u + '"' + (cur ? ' class="cur" aria-current="page"' : '') + '>' + (cur ? '<em>อยู่ที่นี่</em>' : '') + '<img src="' + img + '" alt="" loading="lazy"><b>' + n + '</b><small>' + sm + '</small></a>'; };
+    var dark = document.documentElement.getAttribute("data-theme") === "dark", inst = !NOAPP && !standalone();
+    pop("appsP", $("#btnApps"), '<div class="h"><div><b>เว็บในเครือ BNK</b><small>โรงเรียนบุ่งคล้านคร</small></div><button type="button" class="x" data-a="x" aria-label="ปิด">' + IC.x + '</button></div>' +
+      '<div class="q" style="--n:' + (inst ? 3 : 2) + '"><button type="button" data-a="r">' + IC.reload + ' รีเฟรช</button><button type="button" data-a="d">' + (dark ? IC.sun + ' โหมดสว่าง' : IC.moon + ' โหมดมืด') + '</button>' + (inst ? '<button type="button" data-a="i">' + IC.dl + ' ติดตั้ง</button>' : '') + '</div>' +
+      '<div class="g">' + ic(SITES.hub, SITES.hub + "icons/icon-192.png", "เว็บส่งงาน", "Academic Hub") + ic(SITES.att, SITES.att + "icons/icon-192.png", "เว็บเช็คชื่อ", "E-Attendance") + ic("./", "icons/icon-192.png", "มาสาย", "Care Center", true) + '</div>' +
+      '<div class="s">หน้าสาธารณะ</div><div class="g">' + ic(SITES.hub + "photos.html", SITES.hub + "icons/app-gallery-192.png", "คลังภาพ", "กิจกรรมโรงเรียน") + ic(SITES.hub + "certificate.html", SITES.hub + "icons/app-certs-192.png", "ค้นหา", "เกียรติบัตร") + '</div>',
+      function (a) { if (a === "r") { if (REFRESH) REFRESH(); else location.reload(); } else if (a === "d") toggleTheme(); else if (a === "i") install(); });
+  }
+  function onRefresh(fn) { REFRESH = fn; }
+  function status(ok, msg) { ST_MANUAL = true; var s = $("#st"); if (!s) return; s.hidden = !msg; s.className = "st" + (ok ? "" : " off"); s.textContent = msg || ""; }
 
   // ---------- รายชื่อนักเรียน (จำไว้ในเครื่อง · ดาวน์โหลดใหม่เฉพาะเมื่อรายชื่อเปลี่ยน) ----------
   async function roster(extra) {
@@ -339,5 +379,5 @@ var CC = (function () {
   function tmOf(h) { if (h.tm !== undefined) return h.tm || ''; if (h.kind === 'late') return h.time || ''; return h.byId === 'skip' || !h.at ? '' : new Date(Number(h.at) + 252e5).toISOString().slice(11, 16); }
   // 1.10.0: โดดเรียนจากเว็บเช็คชื่อ — note "คาบ N · วิชา" → note = วิชา · _p = คาบ · ผู้บันทึก = ครูที่เช็คชื่อ (tch)
   function skipFix(h) { if (!h || !(h.byId === 'skip' || h.src)) return h; var m = /^คาบ (\S+)(?: · (.*))?$/.exec(h.note || ''); var o = Object.assign({}, h, { _src: 1 }); if (m) { o._p = m[1]; o.note = m[2] || ''; } if (h.src && h.by !== undefined) o.who = 't'; return o; }
-  return { skipFix: skipFix, tmOf: tmOf, who: who, whoTag: whoTag, phc: PHC, ask: ask, back: back, councilAv: councilAv, ring: ring, API: API, VERSION: VERSION, $: $, store: store, esc: esc, toast: toast, thD: thD, api: api, setErr: function (f) { onErr = f; }, IC: IC, chrome: chrome, status: status, roster: roster, Picker: Picker, norm: norm, hit: hit, mark: mark, PRE: PRE };
+  return { pop: pop, onRefresh: onRefresh, SITES: SITES, skipFix: skipFix, tmOf: tmOf, who: who, whoTag: whoTag, phc: PHC, ask: ask, back: back, councilAv: councilAv, ring: ring, API: API, VERSION: VERSION, $: $, store: store, esc: esc, toast: toast, thD: thD, api: api, setErr: function (f) { onErr = f; }, IC: IC, chrome: chrome, status: status, roster: roster, Picker: Picker, norm: norm, hit: hit, mark: mark, PRE: PRE };
 })();
