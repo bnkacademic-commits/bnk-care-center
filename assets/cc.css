@@ -255,3 +255,8 @@ html.scroll-locked{overflow:hidden;scrollbar-gutter:stable}html.scroll-locked bo
 .btn,.add,.ib,.seg button,.mebtn,.mechip,.pdi,.popx .q button,.popx .g a,.lkA a,.tabs button,.chip,.link{transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s,transform .12s}
 .btn:active:not(:disabled),.add:active,.seg button:active,.mebtn:active,.mechip:active,.popx .q button:active,.popx .g a:active,.tabs button:active,.pdi:active{transform:scale(.96)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* 2.0.3: จดจำการเข้าสู่ระบบ */
+.keep{display:flex;align-items:flex-start;gap:8px;margin:2px 0 10px;text-align:left;font-size:13.5px;cursor:pointer;user-select:none}
+.keep input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--pri);flex:none}
+.keep small{display:block;color:var(--mut);font-size:11.5px}
+.keep span{flex:1;min-width:0}.keep input[type=checkbox]{padding:0;border:0;box-shadow:none}

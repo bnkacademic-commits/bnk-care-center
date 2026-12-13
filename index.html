@@ -22,19 +22,22 @@
 <meta name="apple-mobile-web-app-title" content="BNK Care Center">
 <script>try{if(localStorage.getItem("bnkcc_theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/cc.css?v=2.0.2.131226">
+<link rel="stylesheet" href="assets/cc.css?v=2.0.3.131226">
 </head><body><div class="wrap">
 <div class="top" id="top"></div>
 <img class="ban" src="assets/banner.jpg" alt="ระบบบันทึกพฤติกรรมการมาสาย นักเรียนโรงเรียนบุ่งคล้านคร" width="1300" height="433">
 <div id="v"></div>
 </div>
-<script src="assets/cc.js?v=2.0.2.131226"></script>
+<script src="assets/cc.js?v=2.0.3.131226"></script>
 <script>
 /* หน้าครู (หน้าหลัก) — ล็อกอินด้วยบัญชีเว็บส่งงาน · หัก/เพิ่มคะแนนทีละหลายคน · คะแนนห้องที่ปรึกษา (เมื่อเปิดสิทธิ์)
    ประหยัด: เปิดหน้า = staffMe 1 ครั้ง (สิทธิ์ + รายการของวันนี้) + roster (ส่งเฉพาะเมื่อรายชื่อเปลี่ยน) · ไม่มีการโหลดซ้ำอัตโนมัติ */
 (function(){
 const {$,esc,toast,api,store,IC}=CC;
-let staff=store.get("staff"),ME=null,CFG=null,R=[],MINE=[],tab=store.get("tab")==="sc"?"sc":"adj",picker=null; // 1.05.1: จำแท็บไว้
+// 2.0.3: จดจำ = เก็บในเครื่อง (localStorage) · ไม่จดจำ = เก็บเฉพาะแท็บนี้ (sessionStorage) ปิดเบราว์เซอร์แล้วต้องเข้าใหม่
+const SS={get(){try{return sessionStorage.getItem("bnkcc_staff")||""}catch(e){return ""}},set(v){try{if(v)sessionStorage.setItem("bnkcc_staff",v);else sessionStorage.removeItem("bnkcc_staff")}catch(e){}}};
+function saveStaff(t,keep){if(keep){store.set("staff",t);SS.set("")}else{SS.set(t);store.set("staff","")}}
+let staff=store.get("staff")||SS.get(),ME=null,CFG=null,R=[],MINE=[],tab=store.get("tab")==="sc"?"sc":"adj",picker=null; // 1.05.1: จำแท็บไว้
 let A={sign:-1,item:null,custom:false,late:false,cl:"",cp:"",note:""},busy=false,PH=[],EVC={}; // 1.05.0: PH = รูปหลักฐานที่รอส่ง · EVC = รูปที่โหลดแล้ว
 let SC={room:"",list:null,period:"",q:"",key:"",st:null};
 CC.chrome("BNK Care Center","หน้าครู · บันทึกคะแนนพฤติกรรม"); // 2.0.1
@@ -47,19 +50,23 @@ const linksHtml=()=>{const L=[["council.html","c-n",IC.group,"สภานัก
 
 function loginView(msg){setTimeout(()=>{const ui=$("#u");if(ui)ui.addEventListener("input",()=>{const b=$("#lg .btn");if(!lgT||!b||!b.classList.contains("lgw"))return;clearInterval(lgT);lgT=null;b.disabled=false;b.classList.remove("lgw");b.textContent="เข้าสู่ระบบ";const m=$("#lgm");if(m)m.textContent="";store.set("lgw","")});const w=+store.get("lgw")||0;if(w>Date.now()){const m=$("#lgm");if(m)m.textContent="กรอกผิดหลายครั้ง กรุณารอสักครู่";lgWait(Math.ceil((w-Date.now())/1000))}},0);
   $("#v").innerHTML=`<form class="card lgx" id="lg" style="text-align:center;padding:18px 14px"><img src="icons/icon-192.png" alt="" width="72" height="72" style="border-radius:16px"><div style="font-weight:800;font-size:18px;margin:8px 0 2px">เข้าสู่ระบบสำหรับครู</div><div class="mut" style="margin-bottom:8px">ใช้ชื่อผู้ใช้และรหัสผ่านเดียวกับเว็บส่งงาน BNK Academic Hub</div>
-  <input id="u" placeholder="ชื่อผู้ใช้" autocomplete="username" required><label class="pw"><input id="p" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" required><button type="button" class="eye" id="eye" aria-label="แสดงรหัสผ่าน" title="แสดงรหัสผ่าน">${eyeSvg(false)}</button></label><button class="btn">เข้าสู่ระบบ</button><div class="red" id="lgm" style="margin-top:8px">${esc(msg||"")}</div></form>
+  <input id="u" placeholder="ชื่อผู้ใช้" autocomplete="username" required><label class="pw"><input id="p" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" required><button type="button" class="eye" id="eye" aria-label="แสดงรหัสผ่าน" title="แสดงรหัสผ่าน">${eyeSvg(false)}</button></label><label class="keep"><input type="checkbox" id="kp"${store.get("kp")==="0"?"":" checked"}><span>จดจำการเข้าสู่ระบบ <small>(30 วัน · ไม่ติ๊ก = ออกเมื่อปิดเบราว์เซอร์)</small></span></label><button class="btn">เข้าสู่ระบบ</button><div class="red" id="lgm" style="margin-top:8px">${esc(msg||"")}</div></form>
   <div class="lk-h">ไม่ใช่ครู? ไปหน้าอื่น</div><div id="lks">${linksHtml()}</div>`;topMe();
 }
-function out(msg){staff="";ME=null;CFG=null;EVC={};CC.phc.clear();store.set("staff","");store.set("av","");loginView(msg)}
+function out(msg){if(staff&&!msg)api("staffLogout",{staffToken:staff}).catch(()=>{}); /* 2.0.3 */staff="";SS.set("");ME=null;CFG=null;EVC={};CC.phc.clear();store.set("staff","");store.set("av","");loginView(msg)}
 function eyeSvg(on){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'+(on?'<path d="M4 20 20 4"/>':'')+'</svg>'}
 // 1.05.1: รูปโปรไฟล์จากเว็บส่งงาน (จำไว้ในเครื่อง — เว็บส่งงานไม่ตอบก็ยังแสดงรูปเดิม) · ไม่มีรูป = ตัวอักษรแรกของชื่อ
 function picHtml(){if(ME&&typeof ME.avatar==="string")store.set("av",ME.avatar);const u=store.get("av")||"",n=String((ME&&ME.name)||"").replace(CC.PRE,"").replace(/^(ครู|อ\.|ดร\.)\s*/,"").charAt(0);return u?`<img class="pic" src="${esc(u)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;pic&quot;>${esc(n)}</span>'">`:`<span class="pic">${esc(n)}</span>`}
 async function login(){
   const b=$("#lg .btn");if(b.disabled)return;b.disabled=true;$("#lgm").textContent="";
-  try{const d=await api("staffLogin",{username:$("#u").value.trim(),password:$("#p").value,dev:devId()});store.set("lgw","");staff=d.staffToken;store.set("staff",staff);ME=d.me;CFG=d.settings;MINE=[];await loadRoster();fetchMine();render()}
+  try{const kp=!!($("#kp")||{}).checked;store.set("kp",kp?"1":"0");const d=await api("staffLogin",{username:$("#u").value.trim(),password:$("#p").value,dev:devId(),device:devInfo(),keep:kp});store.set("lgw","");staff=d.staffToken;saveStaff(staff,d.keep!==false);ME=d.me;CFG=d.settings;MINE=[];await loadRoster();fetchMine();render()}
   catch(e){const m=$("#lgm");if(m){m.textContent=e.message;b.disabled=false;if(e.code==="wait")lgWait(e.wait||60)}}
 }
 // 2.0.0: กรอกผิดหลายครั้ง — ปุ่มเทา นับถอยหลัง (รีเฟรชหน้าแล้วยังนับต่อ)
+// 2.0.3: ชื่อเครื่อง (แสดงในหน้าจัดการอุปกรณ์ของเว็บส่งงาน) — ไม่เก็บ User-Agent เต็ม
+function devInfo(){const ua=navigator.userAgent||"";let b="เบราว์เซอร์",o="";if(/Line\//i.test(ua))b="LINE";else if(/FBAN|FBAV/i.test(ua))b="Facebook";else if(/SamsungBrowser/i.test(ua))b="Samsung Internet";else if(/Edg\//i.test(ua))b="Edge";else if(/OPR\//i.test(ua))b="Opera";else if(/Firefox|FxiOS/i.test(ua))b="Firefox";else if(/Chrome|CriOS/i.test(ua))b="Chrome";else if(/Safari/i.test(ua))b="Safari";try{if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)b="แอป"}catch(e){}
+  const ipad=/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);if(ipad)o="iPad";else if(/iPhone/.test(ua))o="iPhone";else if(/HUAWEI|HarmonyOS/i.test(ua))o="Huawei";else if(/Android/.test(ua))o="Android";else if(/Windows/.test(ua))o="Windows";else if(/Mac OS X|Macintosh/.test(ua))o="macOS";else if(/CrOS/.test(ua))o="ChromeOS";else if(/Linux/.test(ua))o="Linux";
+  const kind=ipad||(/Android/.test(ua)&&!/Mobile/.test(ua))||/Tablet/i.test(ua)?"tablet":(/Mobi|iPhone|Android/i.test(ua)?"mobile":"desktop");return{label:b+(o?" · "+o:""),kind}}
 function devId(){let v=store.get("dev")||"";if(v.length<16){v=Array.from(crypto.getRandomValues(new Uint8Array(12))).map(x=>x.toString(16).padStart(2,"0")).join("");store.set("dev",v)}return v}
 let lgT=null;
 function lgWait(sec){const until=Date.now()+sec*1000;store.set("lgw",String(until));clearInterval(lgT);
@@ -77,7 +84,7 @@ async function start(){
   if(!staff){loginView();tboot();return}
   $("#v").innerHTML='<div class="card mut">กำลังโหลด…</div>';
   try{
-    const d=await api("staffMe",{staffToken:staff});if(d.staffToken){staff=d.staffToken;store.set("staff",staff)}
+    const d=await api("staffMe",{staffToken:staff});if(d.staffToken){staff=d.staffToken;saveStaff(staff,!!store.get("staff"))}
     ME=d.me;CFG=d.settings;MINE=d.mine||[];await loadRoster();render();
   }catch(e){if(e.code==="staff")return;$("#v").innerHTML=`<div class="card"><div class="mut">${esc(e.message)}</div><button class="btn" id="retry" style="margin-top:8px">ลองใหม่</button></div>`}
 }
