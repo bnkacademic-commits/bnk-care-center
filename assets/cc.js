@@ -4,7 +4,7 @@
    · ตัวเลือกนักเรียน: กรองห้อง (รวมทุกห้อง) + ค้นชื่อ + รายชื่อที่เลือกไว้ก่อนบันทึก */
 var CC = (function () {
   var API = "https://bnk-care-center-api.bnkschool.workers.dev";
-  var VERSION = "2.0.1.131226";
+  var VERSION = "2.0.2.131226";
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var store = {
     get: function (k) { try { return localStorage.getItem("bnkcc_" + k) || ""; } catch (e) { return ""; } },
@@ -12,7 +12,7 @@ var CC = (function () {
     json: function (k) { try { return JSON.parse(store.get(k) || "null"); } catch (e) { return null; } }
   };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function toast(m) { var t = $("#toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); } t.textContent = m; t.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(function () { t.style.display = "none"; }, 2800); }
+  function toast(m) { var t = $("#toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); } t.textContent = m; t.style.display = "block"; void t.offsetWidth; t.classList.add("on"); clearTimeout(toast.h); clearTimeout(toast.h2); toast.h = setTimeout(function () { t.classList.remove("on"); toast.h2 = setTimeout(function () { t.style.display = "none"; }, 220); }, 2800); } // 2.0.2: เลื่อนขึ้น/จางออก
   var TH_M = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
   function thD(s) { var p = String(s || "").split("-"); return p.length === 3 ? (+p[2]) + " " + TH_M[+p[1] - 1] + " " + (+p[0] + 543) : s; }
   var onErr = null; // หน้าเว็บกำหนดเอง: จัดการรหัสข้อผิดพลาด (auth / staff / nopin)
@@ -22,8 +22,8 @@ var CC = (function () {
     var im = document.querySelector(".ban"); if (!im) return;
     var src = p ? API.replace(/\/$/, "") + "/" + p : "assets/banner.jpg";
     if (im.getAttribute("src") === src) return;
-    im.onerror = function () { im.onerror = null; im.src = "assets/banner.jpg"; };
-    im.src = src;
+    // 2.0.2: โหลดรูปใหม่ให้เสร็จก่อนแล้วค่อยสลับ + จางเข้า (ไม่เห็นแบนเนอร์เดิมกระพริบเปลี่ยน)
+    var pre = new Image(); pre.onload = function () { im.src = src; im.classList.remove("bn-in"); void im.offsetWidth; im.classList.add("bn-in"); }; pre.onerror = function () { if (im.getAttribute("src") !== "assets/banner.jpg") im.src = "assets/banner.jpg"; }; pre.src = src;
   }
   async function api(action, data) {
     var c = new AbortController(), to = setTimeout(function () { c.abort(); }, 15000), res;
@@ -207,10 +207,11 @@ var CC = (function () {
           (b ? '<span class="tagx">' + esc(b) + '</span>' : '<button type="button" class="add' + (has[s.key] ? ' in' : '') + '" data-pk="' + esc(s.key) + '">' + (has[s.key] ? '✓ เพิ่มแล้ว' : '+ เพิ่ม') + '</button>') + '</div>';
       }).join("") + (more ? '<div class="empty">แสดง ' + lim + ' คนแรก — พิมพ์ชื่อหรือเลือกห้องให้แคบลง</div>' : '') + (L.length ? '' : '<div class="empty">ไม่พบชื่อ</div>');
     }
-    function paintBk() {
+    function setAdd(k, on) { var a = el.querySelector('.res [data-pk="' + (window.CSS && CSS.escape ? CSS.escape(k) : k) + '"]'); if (a) { a.classList.toggle("in", on); a.textContent = on ? "✓ เพิ่มแล้ว" : "+ เพิ่ม"; } }
+    function paintBk(nk) {
       var bk = el.querySelector(".bkl"), n = el.querySelector(".bkn"); if (!bk) return;
       n.textContent = P.sel.length;
-      bk.innerHTML = P.sel.length ? P.sel.map(function (s) { return '<span class="tg">' + esc(s.name.replace(PRE, "")) + ' · ' + esc(s.room) + '<button type="button" data-rm="' + esc(s.key) + '" aria-label="เอาออก">✕</button></span>'; }).join("") : '<div class="empty">ยังไม่ได้เลือกนักเรียน — กด "+ เพิ่ม" จากรายชื่อด้านบน</div>';
+      bk.innerHTML = P.sel.length ? P.sel.map(function (s) { return '<span class="tg' + (nk && s.key === nk ? ' new' : '') + '">' + esc(s.name.replace(PRE, "")) + ' · ' + esc(s.room) + '<button type="button" data-rm="' + esc(s.key) + '" aria-label="เอาออก">✕</button></span>'; }).join("") : '<div class="empty">ยังไม่ได้เลือกนักเรียน — กด "+ เพิ่ม" จากรายชื่อด้านบน</div>';
       if (opt.onChange) opt.onChange(P.sel);
     }
     function render() {
@@ -221,8 +222,9 @@ var CC = (function () {
     el.addEventListener("change", function (e) { if (e.target.classList.contains("pr")) { P.room = e.target.value; paintRes(); } });
     var tq; el.addEventListener("input", function (e) { if (e.target.classList.contains("pq")) { clearTimeout(tq); tq = setTimeout(function () { P.q = e.target.value.trim(); paintRes(); }, 150); } });
     el.addEventListener("click", function (e) {
-      var b = e.target.closest("[data-pk]"); if (b) { var k = b.getAttribute("data-pk"), i = P.sel.findIndex(function (s) { return s.key === k; }); if (i === -1) { if (P.sel.length >= 60) { toast("เลือกได้ครั้งละไม่เกิน 60 คน"); return; } P.sel.push(idx[k]); } else P.sel.splice(i, 1); paintRes(); paintBk(); return; }
-      var r = e.target.closest("[data-rm]"); if (r) { var k2 = r.getAttribute("data-rm"); P.sel = P.sel.filter(function (s) { return s.key !== k2; }); paintRes(); paintBk(); return; }
+      // 2.0.2: เพิ่ม/เอาออก = เปลี่ยนเฉพาะปุ่มที่กด (ไม่วาดรายชื่อใหม่ทั้งหมด · ตำแหน่งเลื่อนไม่ขยับ) + ชื่อใหม่ค่อยๆ เข้ามา
+      var b = e.target.closest("[data-pk]"); if (b) { var k = b.getAttribute("data-pk"), i = P.sel.findIndex(function (s) { return s.key === k; }); if (i === -1) { if (P.sel.length >= 60) { toast("เลือกได้ครั้งละไม่เกิน 60 คน"); return; } P.sel.push(idx[k]); } else P.sel.splice(i, 1); setAdd(k, i === -1); paintBk(i === -1 ? k : ""); return; }
+      var r = e.target.closest("[data-rm]"); if (r) { var k2 = r.getAttribute("data-rm"); P.sel = P.sel.filter(function (s) { return s.key !== k2; }); setAdd(k2, false); var tg = r.closest(".tg"); if (tg && !matchMedia("(prefers-reduced-motion: reduce)").matches) { tg.classList.add("out"); setTimeout(function () { paintBk(); }, 150); } else paintBk(); return; }
       if (e.target.closest("[data-clr]")) { P.sel = []; paintRes(); paintBk(); }
     });
     render();
@@ -361,7 +363,9 @@ var CC = (function () {
     }
     function check() { q = 0; var open = [].some.call(document.querySelectorAll(SEL), vis); if (open !== locked) { if (open) lock(); else unlock(); } }
     function start() {
-      new MutationObserver(function () { if (!q) q = requestAnimationFrame(check); }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'style', 'open'] });
+      // 2.0.2: ตรวจเฉพาะเมื่อมีป็อปอัปเพิ่ม/ลบ/เปลี่ยนสถานะ (เดิมตรวจทุกครั้งที่หน้าเปลี่ยน เช่น พิมพ์ค้นชื่อ)
+      var rel = function (n) { return n && n.nodeType === 1 && (n.matches(SEL) || !!n.querySelector(SEL)); };
+      new MutationObserver(function (ms) { if (q) return; for (var i = 0; i < ms.length; i++) { var m = ms[i]; if (m.type === 'attributes' ? m.target.matches(SEL) : ([].some.call(m.addedNodes, rel) || [].some.call(m.removedNodes, rel))) { q = requestAnimationFrame(check); return; } } }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'style', 'open'] });
       check();
     }
     if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
